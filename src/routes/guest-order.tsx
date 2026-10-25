@@ -269,7 +269,7 @@ function GuestOrderPage() {
             <Input
               id="guest-profile"
               value={form.profile}
-              placeholder="e.g. Office assistant, Accounts"
+              placeholder="e.g. Director/GM, AOPL/Executive, ACSL/Accounts/Office Assistant/Outsider"
               onChange={(e) => set("profile", e.target.value)}
               className={errors.profile ? "border-destructive" : ""}
             />
