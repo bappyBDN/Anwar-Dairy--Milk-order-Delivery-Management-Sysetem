@@ -2,6 +2,7 @@
 // Employee ID. Shared by the page and the server; the server checks everything again.
 import { z } from "zod";
 import { ALLOWED_EMAIL_DOMAIN } from "./auth-constants";
+import { ordinal } from "./floor";
 
 /** Bangladeshi mobile numbers: 01XXXXXXXXX, optionally written with +88 / 88 in front. */
 export function normalisePhone(raw: string): string {
@@ -10,15 +11,6 @@ export function normalisePhone(raw: string): string {
   return local;
 }
 const BD_MOBILE = /^01[3-9]\d{8}$/;
-
-/** 1 → "1st", 2 → "2nd", 11 → "11th", 22 → "22nd". */
-function ordinal(n: number): string {
-  const teen = n % 100 >= 11 && n % 100 <= 13;
-  const suffix = teen
-    ? "th"
-    : (({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th");
-  return `${n}${suffix}`;
-}
 
 /** The floors the guest form offers, stored as written ("5th Floor") in orders.guest_floor. */
 export const GUEST_FLOORS = [

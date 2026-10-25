@@ -40,7 +40,8 @@ import { useAuth } from "@/hooks/use-auth";
 import { hasPermission } from "@/lib/permissions";
 import { dateTime, litres, taka } from "@/lib/format";
 import { orderStatusLabels } from "@/lib/order-status";
-import type { CollectionRecord, Order, OrderStatus, PaymentMethod } from "@/lib/types";
+import { compareFloorKeys, floorKey, floorLabel } from "@/lib/floor";
+import type { CollectionRecord, Employee, Order, OrderStatus, PaymentMethod } from "@/lib/types";
 
 const paymentMethods: PaymentMethod[] = ["Cash", "bKash", "Payroll deduction"];
 
@@ -90,6 +91,7 @@ function OrdersPage() {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string>("all");
   const [point, setPoint] = useState<string>("all");
+  const [floor, setFloor] = useState<string>("all");
   const [editing, setEditing] = useState<Order | null>(null);
   const [editLitres, setEditLitres] = useState(0);
   const [decline, setDecline] = useState(false);
@@ -107,12 +109,31 @@ function OrdersPage() {
   const [payMethod, setPayMethod] = useState<PaymentMethod>("Cash");
   const [payReference, setPayReference] = useState("");
 
+  // Only floors that have orders in this batch, so every choice shows something. Built before the
+  // other filters, so the list doesn't shrink while you change status or point.
+  const floorOptions = useMemo(() => {
+    const seen = new Map<string, string>();
+    for (const o of orders) {
+      if (activeBatch && o.batchNo !== activeBatch.batchNo) continue;
+      const raw = floorOf(o, employees);
+      const key = floorKey(raw);
+      if (!seen.has(key)) seen.set(key, floorLabel(key, raw));
+    }
+    // Radix keeps "" for clearing a select, so "no floor" travels as "none".
+    return [...seen.entries()]
+      .sort(([a], [b]) => compareFloorKeys(a, b))
+      .map(([key, label]) => ({ value: key || "none", label }));
+  }, [orders, employees, activeBatch]);
+
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase();
     return orders
       .filter((o) => (activeBatch ? o.batchNo === activeBatch.batchNo : true))
       .filter((o) => (status === "all" ? true : o.status === status))
       .filter((o) => (point === "all" ? true : o.deliveryPointId === point))
+      .filter((o) =>
+        floor === "all" ? true : (floorKey(floorOf(o, employees)) || "none") === floor,
+      )
       .filter((o) => {
         if (!q) return true;
         const emp = employees.find((e) => e.id === o.employeeId);
@@ -132,7 +153,7 @@ function OrdersPage() {
           o.employeeId.toLowerCase().includes(q)
         );
       });
-  }, [orders, employees, activeBatch, query, status, point]);
+  }, [orders, employees, activeBatch, query, status, point, floor]);
 
   // Collections is keyed by order, so the payment shown here and the row in the Collection
   // section are the same record read twice -- not a copy that has to be kept in step.
@@ -204,6 +225,9 @@ function OrdersPage() {
     point === "all"
       ? null
       : `Delivery point: ${deliveryPoints.find((p) => p.id === point)?.name ?? point}`,
+    floor === "all"
+      ? null
+      : `Floor: ${floorOptions.find((f) => f.value === floor)?.label ?? floor}`,
     query.trim() ? `Search: "${query.trim()}"` : null,
   ].filter((f): f is string => f !== null);
 
@@ -253,6 +277,19 @@ function OrdersPage() {
             {deliveryPoints.map((p) => (
               <SelectItem key={p.id} value={p.id}>
                 {p.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={floor} onValueChange={setFloor}>
+          <SelectTrigger className={FILTER_CONTROL}>
+            <SelectValue placeholder="Floor" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All floors</SelectItem>
+            {floorOptions.map((f) => (
+              <SelectItem key={f.value} value={f.value}>
+                {f.label}
               </SelectItem>
             ))}
           </SelectContent>
@@ -713,6 +750,14 @@ function OrdersPage() {
       </Dialog>
     </div>
   );
+}
+
+/**
+ * The floor shown in the Floor column: the guest's own, or the employee's from the Employee
+ * Database. Filtering goes by floorKey, so "5", "5th" and "5th Floor" are one floor.
+ */
+function floorOf(o: Order, employees: Employee[]): string {
+  return o.guest ? o.guest.floor : (employees.find((e) => e.id === o.employeeId)?.floorNo ?? "");
 }
 
 interface PrintRow {
