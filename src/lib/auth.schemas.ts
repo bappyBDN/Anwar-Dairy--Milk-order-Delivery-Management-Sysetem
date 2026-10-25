@@ -47,7 +47,6 @@ export const createAccountInput = z.object({
 export const forgotPasswordInput = z.object({
   employee_id: z.string().max(40),
   company_mail: shortText,
-  date_of_birth: z.union([isoDate, z.literal("")]),
 });
 
 export const staffForgotPasswordInput = z.object({ email: z.string().trim().max(200) });

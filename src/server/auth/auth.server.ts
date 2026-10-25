@@ -460,7 +460,7 @@ export async function createAccount(
 }
 
 // ---------------------------------------------------------------------------
-// Forgot password — employee portal (three fields, field-level answers)
+// Forgot password — sign-in page (Employee ID + company mail, field-level answers)
 
 export async function verifyResetIdentity(
   b: ForgotPasswordInput,
@@ -485,20 +485,20 @@ export async function verifyResetIdentity(
 
   const errors: FieldErrors = {};
   if (!empId) errors["employee_id"] = "Employee ID is required.";
-  if (!b.date_of_birth) errors["date_of_birth"] = "Date of birth is required.";
   if (!email) errors["company_mail"] = "Company mail is required.";
   else if (!email.endsWith("@" + ALLOWED_EMAIL_DOMAIN))
     errors["company_mail"] = "The mail domain doesn't match.";
   if (Object.keys(errors).length) return fail("Please fix the highlighted fields.", errors);
 
   const [emp] = await sql<Row[]>`
-    select e.id, e.name, e.company_email, e.account_status, to_char(e.date_of_birth, 'YYYY-MM-DD') as dob
+    select e.id, e.name, e.company_email, e.account_status
     from employees e
-    where lower(e.company_email) = ${email} and e.account_status is not null
-      and exists (select 1 from user_roles r
-                  where r.employee_id = e.id and r.role = 'employee' and r.revoked_at is null)`;
+    where lower(e.company_email) = ${email} and e.account_status is not null`;
 
-  if (!emp) return refuse({ company_mail: "This mail found doesn't have any account." });
+  // Same people as the /login sign-in: employees and invited staff, but not the Super Admin.
+  const held = emp ? await activeRoles(sql, emp.id) : [];
+  if (!emp || held.length === 0 || held.includes("super_admin"))
+    return refuse({ company_mail: "This mail found doesn't have any account." });
   if (emp.account_status === "awaiting_password") {
     return refuse({
       company_mail:
@@ -510,17 +510,16 @@ export async function verifyResetIdentity(
   if (emp.id.toLowerCase() !== empId.toLowerCase()) {
     return refuse({ employee_id: "This Employee ID doesn't match the account." });
   }
-  if (emp.dob !== b.date_of_birth)
-    return refuse({ date_of_birth: "This date of birth doesn't match the account." });
 
   if ((await recentResetTokens(sql, emp.id)) >= 3)
     return fail("Too many reset requests. Try again later.");
 
-  const raw = await sql.begin((tx) => issueToken(tx, emp.id, "reset", "employee"));
+  const portal: Portal = held.some(isStaffRole) ? "staff" : "employee";
+  const raw = await sql.begin((tx) => issueToken(tx, emp.id, "reset", portal));
   await audit(sql, {
     subject: emp.id,
     event: "password_reset_requested",
-    detail: { portal: "employee" },
+    detail: { portal },
   });
   await sendMail(
     resetEmail(emp.company_email, emp.name, `${appUrl()}/reset-password?token=${raw}`),

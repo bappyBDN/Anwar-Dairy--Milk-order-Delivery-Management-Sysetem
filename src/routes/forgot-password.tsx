@@ -2,12 +2,11 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Loader2, MailCheck } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { AuthHeading, AuthShell, FieldError } from "@/components/auth/AuthShell";
-import { DateOfBirthField } from "@/components/auth/DateOfBirthField";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { DOB_HELPER, EMAIL_PLACEHOLDER } from "@/lib/auth-constants";
+import { EMAIL_PLACEHOLDER } from "@/lib/auth-constants";
 import { guardSignInPage, signInSearch, type SignInSearch } from "@/lib/portal-guard";
 import { validateCompanyEmail } from "@/lib/auth-validation";
 import { authService } from "@/services/auth-service";
@@ -24,12 +23,11 @@ export const Route = createFileRoute("/forgot-password")({
   component: ForgotPasswordPage,
 });
 
-type Field = "employee_id" | "company_mail" | "date_of_birth";
+type Field = "employee_id" | "company_mail";
 
 function ForgotPasswordPage() {
   const [employeeId, setEmployeeId] = useState("");
   const [companyMail, setCompanyMail] = useState("");
-  const [dob, setDob] = useState("");
   const [errors, setErrors] = useState<Partial<Record<Field, string | undefined>>>({});
   const [message, setMessage] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -43,7 +41,6 @@ function ForgotPasswordPage() {
     if (!employeeId.trim()) next.employee_id = "Employee ID is required.";
     const mailError = validateCompanyEmail(companyMail);
     if (mailError) next.company_mail = mailError;
-    if (!dob) next.date_of_birth = "Date of birth is required.";
     setErrors(next);
     setMessage(null);
     if (Object.keys(next).length) return;
@@ -52,7 +49,6 @@ function ForgotPasswordPage() {
     const result = await authService.verifyResetIdentity({
       employee_id: employeeId.trim(),
       company_mail: companyMail.trim(),
-      date_of_birth: dob,
     });
     setSubmitting(false);
     if (result.ok && result.data) {
@@ -129,18 +125,6 @@ function ForgotPasswordPage() {
           />
           <FieldError message={errors.company_mail} />
         </div>
-
-        <DateOfBirthField
-          id="date-of-birth"
-          label="Date of Birth"
-          value={dob}
-          onChange={(v) => {
-            setDob(v);
-            if (errors.date_of_birth) setErrors((x) => ({ ...x, date_of_birth: undefined }));
-          }}
-          error={errors.date_of_birth}
-          helperText={DOB_HELPER}
-        />
 
         <Button type="submit" className="w-full" size="lg" disabled={submitting || emailBlocked}>
           {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
