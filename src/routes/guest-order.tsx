@@ -21,6 +21,7 @@ import {
 } from "@/functions/public.functions";
 import type { PublicBatchStatus } from "@/server/public-batch.server";
 import {
+  GUEST_FLOORS,
   guestOrderInput,
   type GuestBookingInfo,
   type GuestOrderResult,
@@ -45,14 +46,7 @@ export const Route = createFileRoute("/guest-order")({
   component: GuestOrderPage,
 });
 
-type Field =
-  | "name"
-  | "phone"
-  | "email"
-  | "floor"
-  | "profile"
-  | "deliveryPointId"
-  | "litres";
+type Field = "name" | "phone" | "email" | "floor" | "profile" | "deliveryPointId" | "litres";
 
 const dhakaDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium" });
@@ -256,13 +250,18 @@ function GuestOrderPage() {
         <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
           <div className="space-y-2">
             <Label htmlFor="guest-floor">Floor</Label>
-            <Input
-              id="guest-floor"
-              value={form.floor}
-              placeholder="e.g. 5th"
-              onChange={(e) => set("floor", e.target.value)}
-              className={errors.floor ? "border-destructive" : ""}
-            />
+            <Select value={form.floor} onValueChange={(v) => set("floor", v)}>
+              <SelectTrigger id="guest-floor" className={errors.floor ? "border-destructive" : ""}>
+                <SelectValue placeholder="Select floor" />
+              </SelectTrigger>
+              <SelectContent>
+                {GUEST_FLOORS.map((f) => (
+                  <SelectItem key={f} value={f}>
+                    {f}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <FieldError message={errors.floor} />
           </div>
           <div className="space-y-2">

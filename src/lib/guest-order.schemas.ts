@@ -11,6 +11,21 @@ export function normalisePhone(raw: string): string {
 }
 const BD_MOBILE = /^01[3-9]\d{8}$/;
 
+/** 1 → "1st", 2 → "2nd", 11 → "11th", 22 → "22nd". */
+function ordinal(n: number): string {
+  const teen = n % 100 >= 11 && n % 100 <= 13;
+  const suffix = teen
+    ? "th"
+    : (({ 1: "st", 2: "nd", 3: "rd" } as Record<number, string>)[n % 10] ?? "th");
+  return `${n}${suffix}`;
+}
+
+/** The floors the guest form offers, stored as written ("5th Floor") in orders.guest_floor. */
+export const GUEST_FLOORS = [
+  "Ground Floor",
+  ...Array.from({ length: 15 }, (_, i) => `${ordinal(i + 1)} Floor`),
+] as [string, ...string[]];
+
 export const guestOrderInput = z.object({
   batchNo: z.string().trim().min(1).max(60),
   name: z.string().trim().min(2, "Enter your full name.").max(120, "Keep the name shorter."),
@@ -36,7 +51,7 @@ export const guestOrderInput = z.object({
     ),
   // Guests collect from a pickup point, so the form asks where they sit and who they are rather
   // than for an address.
-  floor: z.string().trim().min(1, "Enter your floor.").max(40, "Keep the floor under 40 characters."),
+  floor: z.enum(GUEST_FLOORS, { errorMap: () => ({ message: "Choose your floor." }) }),
   profile: z
     .string()
     .trim()
