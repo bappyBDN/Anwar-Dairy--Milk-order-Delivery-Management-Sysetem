@@ -83,7 +83,7 @@ export function bookingEmail(input: {
 
   return {
     to: input.to,
-    subject: draft ? draft.subject : `Today's milk is open for booking — ${batch.batch_no}`,
+    subject: draft ? draft.subject : `Today's batch is open for booking — ${batch.batch_no}`,
     template: "batch_published",
     html: layout(
       draft ? draft.subject : "Today's batch is open",
