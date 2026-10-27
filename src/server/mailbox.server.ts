@@ -495,7 +495,7 @@ export async function previewDraftAsBatch(input: DraftInput): Promise<{ html: st
 export async function listSentMail(): Promise<SentMail[]> {
   await requirePermission("mailbox.send");
   const sql = await getDb();
-  const standard = "Today's milk is open for booking — ";
+  const standard = "Today's batch is open for booking — ";
   const rows = await sql<Row[]>`
     select * from (
       select 'mailbox' as kind, c.id, c.subject, null::text as batch_no, false as from_draft,
