@@ -53,6 +53,9 @@ function MyOrdersPage() {
   const mine = orders
     .filter((o) => o.employeeId === currentEmployee.id)
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  // An order head office hasn't confirmed yet is cancelled straight away; a confirmed one needs
+  // the coordinator's approval (the server makes the same call).
+  const cancelsNow = mine.find((o) => o.orderNo === confirming)?.status === "Pending";
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -155,10 +158,14 @@ function MyOrdersPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              Are you sure you want to request cancellation of this order?
+              {cancelsNow
+                ? "Are you sure you want to cancel this order?"
+                : "Are you sure you want to request cancellation of this order?"}
             </AlertDialogTitle>
             <AlertDialogDescription>
-              Your order stays active until the Head Office Coordinator approves the request.
+              {cancelsNow
+                ? "Head office hasn't confirmed it yet, so it's cancelled straight away."
+                : "Your order stays active until the Head Office Coordinator approves the request."}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -168,12 +175,14 @@ function MyOrdersPage() {
                 if (!confirming) return;
                 requestCancellation(confirming);
                 toast.success(
-                  `Cancellation requested for ${confirming} — waiting for coordinator approval`,
+                  cancelsNow
+                    ? `Order ${confirming} cancelled`
+                    : `Cancellation requested for ${confirming} — waiting for coordinator approval`,
                 );
                 setConfirming(null);
               }}
             >
-              Request cancellation
+              {cancelsNow ? "Cancel order" : "Request cancellation"}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

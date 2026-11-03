@@ -58,15 +58,16 @@ function to12Hour(value: string) {
 }
 
 function NewBatch() {
-  const { batches, deliveryPoints, employees, addBatch } = useAppData();
+  const { batches, deliveryPoints, employees, addBatch, settings } = useAppData();
   const navigate = useNavigate();
 
   const [producedText, setProducedText] = useState("150");
   const [saleableText, setSaleableText] = useState("150");
   const [rate, setRate] = useState(100);
-  const [minOrder, setMin] = useState(0.5);
-  const [maxOrder, setMax] = useState(10);
-  const [cap, setCap] = useState(10);
+  // Order size starts from Admin -> Settings; the cap there is also the default maximum.
+  const [minOrder, setMin] = useState(settings.minOrder);
+  const [maxOrder, setMax] = useState(settings.employeeCap);
+  const [cap, setCap] = useState(settings.employeeCap);
   const today = startOfDay(new Date());
   const [productionDate, setProductionDate] = useState(today);
   const [cutoffDate, setCutoffDate] = useState(today);

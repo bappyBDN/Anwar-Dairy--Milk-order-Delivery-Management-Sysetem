@@ -48,6 +48,8 @@ export interface DailyMilkBatch {
   product: string;
   producedLitres: number;
   saleableLitres: number;
+  /** Litres booked by everyone and not cancelled, counted on the server. */
+  bookedLitres: number;
   ratePerLitre: number;
   minOrder: number;
   maxOrder: number;

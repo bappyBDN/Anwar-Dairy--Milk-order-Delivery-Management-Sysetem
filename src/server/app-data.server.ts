@@ -10,6 +10,7 @@ import {
 } from "./auth/session.server";
 import { recordPublication } from "./auth/booking-links.server";
 import { enqueuePublication, mailLatecomersInBackground } from "./mail/mail-queue.server";
+import { escapeHtml, layout, sendMail } from "./auth/mail.server";
 import { AppError } from "@/lib/app-error";
 import { startOfDay } from "@/lib/dates";
 import { isRoleValue, ROLE_LABEL } from "@/lib/auth-constants";
@@ -98,6 +99,7 @@ const toBatch = (r: Row): DailyMilkBatch => ({
   product: r.product,
   producedLitres: r.produced_litres,
   saleableLitres: r.saleable_litres,
+  bookedLitres: Number(r.booked_litres ?? 0),
   ratePerLitre: Number(r.rate_per_litre),
   minOrder: Number(r.min_order),
   maxOrder: r.max_order,
@@ -237,7 +239,11 @@ export async function readSnapshot(user?: SessionUser): Promise<AppSnapshot> {
                coalesce(array_agg(distinct bdp.delivery_point_id)
                           filter (where bdp.delivery_point_id is not null), '{}') as delivery_points,
                coalesce(array_agg(distinct br.employee_id)
-                          filter (where br.employee_id is not null), '{}') as recipient_ids
+                          filter (where br.employee_id is not null), '{}') as recipient_ids,
+               -- Everyone's bookings, guests included: an employee's snapshot carries only their
+               -- own orders, so remaining litres can't be worked out from those on the client.
+               (select coalesce(sum(o.litres), 0) from orders o
+                 where o.batch_no = b.batch_no and o.status <> 'Cancelled') as booked_litres
         from batches b
         left join batch_delivery_points bdp on bdp.batch_no = b.batch_no
         left join batch_recipients br on br.batch_no = b.batch_no
@@ -716,6 +722,7 @@ export async function createBatch({ batch }: CreateBatchInput) {
       deliveryPoints: points,
       batchNo,
       status: "Draft",
+      bookedLitres: 0,
       recipientIds: batch.audience === "selected" ? [...new Set(batch.recipientIds)] : [],
     };
   });
@@ -956,14 +963,44 @@ export async function cancelOrder({ orderNo, reason }: OrderReasonInput) {
 
 export async function requestCancellation({ orderNo }: OrderActionInput) {
   const user = await requirePermission("orders.book");
-  return mutate(user, async (tx) => {
+  const outcome = await mutate(user, async (tx) => {
     const order = await lockOrder(tx, orderNo);
     if (order.employee_id !== user.employeeId)
       throw new AppError("You can only cancel your own orders.");
-    if (order.status === "CancellationRequested" || order.status === "Cancelled") return;
+    if (order.status === "CancellationRequested" || order.status === "Cancelled") return null;
     const [pending] = await tx<Row[]>`
       select 1 from cancellation_requests where order_no = ${orderNo} and status = 'Pending'`;
-    if (pending) return;
+    if (pending) return null;
+
+    const [batch] = await tx<Row[]>`
+      select delivery_date, delivery_window from batches where batch_no = ${order.batch_no}`;
+    const details = {
+      litres: order.litres as number,
+      batchNo: order.batch_no as string,
+      deliveryDate: batch?.delivery_date as Date | undefined,
+      deliveryWindow: (batch?.delivery_window as string | undefined) ?? "",
+    };
+
+    // Head office hasn't confirmed it yet, so there is nothing for them to approve: the order is
+    // cancelled on the spot and its litres go back to the batch. Only a confirmed order -- one
+    // head office has already planned for -- needs the coordinator's say.
+    if (order.status === "Pending") {
+      await tx`update orders set status = 'Cancelled', updated_at = now() where order_no = ${orderNo}`;
+      await audit(tx, {
+        actor: user.fullName,
+        action: "Cancelled own order before confirmation",
+        record: orderNo,
+        oldValue: order.status,
+        newValue: "Cancelled",
+      });
+      await notify(tx, {
+        kind: "OrderCancelled",
+        audience: "Head Office Coordinator",
+        title: `Order ${orderNo} cancelled`,
+        body: `${user.fullName} cancelled ${order.litres} L before it was confirmed.`,
+      });
+      return { kind: "cancelled" as const, requestNo: null, ...details };
+    }
 
     const [request] = await tx<Row[]>`
       insert into cancellation_requests (request_no, order_no, employee_id)
@@ -984,7 +1021,57 @@ export async function requestCancellation({ orderNo }: OrderActionInput) {
       title: `Cancellation request ${request.request_no}`,
       body: `Order ${orderNo} (${order.litres} L) — waiting for your approval.`,
     });
+
+    return {
+      kind: "requested" as const,
+      ...details,
+      requestNo: request.request_no as string,
+    };
   });
+
+  // Committed, so the request stands whatever the mail server says. The address comes from the
+  // session, never from the client.
+  const made = outcome.result;
+  if (made && user.companyMail) {
+    const when = made.deliveryDate
+      ? `${new Date(made.deliveryDate).toLocaleDateString("en-GB", {
+          timeZone: "Asia/Dhaka",
+          dateStyle: "medium",
+        })}${made.deliveryWindow ? `, ${made.deliveryWindow}` : ""}`
+      : "";
+    const orderLine = `Order: <strong>${escapeHtml(orderNo)}</strong> &middot; ${made.litres} L
+         &middot; Batch ${escapeHtml(made.batchNo)}${when ? `<br>Delivery: ${escapeHtml(when)}` : ""}`;
+    const mail =
+      made.kind === "cancelled"
+        ? {
+            subject: `Your order ${orderNo} is cancelled`,
+            template: "order_cancelled_by_employee",
+            heading: "Order cancelled",
+            body: `<p>Dear ${escapeHtml(user.fullName)},</p>
+         <p>Your order has been cancelled successfully.</p>
+         <p>${orderLine}</p>
+         <p>It hadn't been confirmed yet, so it was cancelled straight away and you don't need to
+         do anything else.</p>`,
+          }
+        : {
+            subject: `Your cancellation request for order ${orderNo} is submitted`,
+            template: "order_cancellation_requested",
+            heading: "Cancellation request submitted",
+            body: `<p>Dear ${escapeHtml(user.fullName)},</p>
+         <p>Your order cancellation request has been submitted successfully.</p>
+         <p>Request: <strong>${escapeHtml(made.requestNo ?? "")}</strong><br>
+         ${orderLine}</p>
+         <p>The head office coordinator will review it. We'll let you know once it's approved;
+         until then the order stays booked.</p>`,
+          };
+    void sendMail({
+      to: user.companyMail,
+      subject: mail.subject,
+      template: mail.template,
+      html: layout(mail.heading, mail.body),
+    }).catch((error: unknown) => console.error("[mail] cancellation receipt failed", error));
+  }
+  return { ...outcome, result: undefined };
 }
 
 export async function approveCancellation({ orderNo }: OrderActionInput) {

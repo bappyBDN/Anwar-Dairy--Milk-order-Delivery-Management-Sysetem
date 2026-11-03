@@ -54,7 +54,7 @@ import type {
   Role,
 } from "@/lib/types";
 
-type NewBatch = Omit<DailyMilkBatch, "batchNo" | "status">;
+type NewBatch = Omit<DailyMilkBatch, "batchNo" | "status" | "bookedLitres">;
 
 /** The signed-in employee books for themselves; the server takes their ID from the session. */
 interface NewOrder {
@@ -254,12 +254,10 @@ export function AppDataProvider({
     (batchNo: string) => {
       const batch = batches.find((b) => b.batchNo === batchNo);
       if (!batch) return 0;
-      const booked = orders
-        .filter((o) => o.batchNo === batchNo && o.status !== "Cancelled")
-        .reduce((sum, o) => sum + o.litres, 0);
-      return Math.max(0, batch.saleableLitres - booked);
+      // Counted on the server: an employee's snapshot only holds their own orders.
+      return Math.max(0, batch.saleableLitres - batch.bookedLitres);
     },
-    [batches, orders],
+    [batches],
   );
 
   const cancellationRequestFor = useCallback(
