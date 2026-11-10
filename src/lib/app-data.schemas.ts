@@ -152,6 +152,7 @@ export const saveDeliveryPointInput = z.object({
 });
 
 export const deliveryPointActiveInput = z.object({ id, active: z.boolean() });
+export const deliveryPointIdInput = z.object({ id });
 
 export const saveSettingsInput = z.object({
   settings: z.object({
@@ -181,4 +182,5 @@ export type EmployeeIdInput = z.infer<typeof employeeIdInput>;
 export type EmployeeActiveInput = z.infer<typeof employeeActiveInput>;
 export type SaveDeliveryPointInput = z.infer<typeof saveDeliveryPointInput>;
 export type DeliveryPointActiveInput = z.infer<typeof deliveryPointActiveInput>;
+export type DeliveryPointIdInput = z.infer<typeof deliveryPointIdInput>;
 export type SaveSettingsInput = z.infer<typeof saveSettingsInput>;

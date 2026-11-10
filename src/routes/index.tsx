@@ -102,9 +102,15 @@ function Nav({ auth, onLogin }: { auth: AuthUser | null; onLogin: (i: LoginInten
           ) : (
             // Nobody signed in. Employees have no account and no password: they sign in by
             // matching the employee list, which the dialog asks for without leaving the page.
-            <Button size="sm" onClick={() => onLogin("book")}>
-              Login
-            </Button>
+            // Guest Order sits beside it for people with no Employee ID at all.
+            <>
+              <Button asChild size="sm" variant="outline">
+                <Link to="/guest-order">Guest Order</Link>
+              </Button>
+              <Button size="sm" onClick={() => onLogin("book")}>
+                Login
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -130,7 +136,7 @@ function BatchWidget() {
     return () => clearInterval(id);
   }, [initial]);
 
-  return <LiveBatchCard batch={batch} />;
+  return <LiveBatchCard batch={batch} showGuestOrders />;
 }
 
 type Stage = { icon: LucideIcon; title: string; copy: string };

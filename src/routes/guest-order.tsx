@@ -179,7 +179,7 @@ function GuestOrderPage() {
           delivery, in place of a heading and a line of batch details. */}
       {live ? (
         <div className="mb-6">
-          <LiveBatchCard batch={live} compact />
+          <LiveBatchCard batch={live} compact ignoreCutoff />
         </div>
       ) : null}
 
@@ -247,7 +247,7 @@ function GuestOrderPage() {
           )}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
+        <div className="grid gap-4 sm:grid-cols-[17rem_1fr]">
           <div className="space-y-2">
             <Label htmlFor="guest-floor">Floor</Label>
             <Select value={form.floor} onValueChange={(v) => set("floor", v)}>

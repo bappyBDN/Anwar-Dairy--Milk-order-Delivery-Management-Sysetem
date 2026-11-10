@@ -2,7 +2,7 @@
 // email or Employee ID.
 //
 // This is the only unauthenticated write in the app, so everything is decided here and nothing
-// is taken on trust: the batch must be open to everyone and before its cutoff, the point must be
+// is taken on trust: the batch must be published (Active), the point must be
 // one of the batch's own, the litres must fit the batch's limits and what is left, one phone
 // number holds at most one open order per batch, and one network address can place only a few
 // orders an hour. The order lands as a Pending request, like an employee's, and a head office
@@ -27,11 +27,13 @@ const dhakaDate = (value: Date | string) =>
   new Date(value).toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium" });
 
 /**
- * A batch a guest may book: published and open, before its cutoff. The batch's audience is not
+ * A batch a guest may book: published and open. Unlike employee booking, the booking cutoff does
+ * not apply: non-management ordering stays open for as long as the batch is Active, and only the
+ * stock check in placeGuestOrder (no litres left) closes it. The batch's audience is not
  * considered: it decides which employees are emailed, and guests are never on that list anyway.
  */
 const OPEN_TO_GUESTS = (sql: Tx | Awaited<ReturnType<typeof getDb>>) => sql`
-  b.status = 'Active' and b.booking_cutoff > now()`;
+  b.status = 'Active'`;
 
 /** The batch the guest page books against, or null when nothing is open. */
 export async function getGuestBookingInfo(): Promise<GuestBookingInfo | null> {
@@ -43,7 +45,7 @@ export async function getGuestBookingInfo(): Promise<GuestBookingInfo | null> {
                      where o.batch_no = b.batch_no and o.status <> 'Cancelled'), 0)::float8 as booked
     from batches b
     where ${OPEN_TO_GUESTS(sql)}
-    order by b.booking_cutoff, b.seq desc
+    order by b.seq desc
     limit 1`;
   if (!b) return null;
 

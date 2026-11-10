@@ -29,6 +29,7 @@ import {
   deleteBatchFn,
   deleteOrderFn,
   setDeliveryPointActiveFn,
+  deleteDeliveryPointFn,
   setEmployeeActiveFn,
   updateOrderFn,
   upsertCollectionFn,
@@ -139,6 +140,7 @@ interface AppData {
   setEmployeeActive: (id: string, active: boolean) => Promise<boolean>;
   saveDeliveryPoint: (point: DeliveryPoint, isNew: boolean) => Promise<DeliveryPoint | null>;
   setDeliveryPointActive: (id: string, active: boolean) => Promise<boolean>;
+  deleteDeliveryPoint: (id: string) => Promise<boolean>;
   saveSettings: (settings: AppSettings) => Promise<boolean>;
 }
 
@@ -330,6 +332,8 @@ export function AppDataProvider({
         run(() => saveDeliveryPointFn({ data: { point, isNew } }), null),
       setDeliveryPointActive: (id: string, active: boolean) =>
         run(() => ok(setDeliveryPointActiveFn({ data: { id, active } })), false),
+      deleteDeliveryPoint: (id: string) =>
+        run(() => ok(deleteDeliveryPointFn({ data: { id } })), false),
       saveSettings: (settings: AppSettings) =>
         run(() => ok(saveSettingsFn({ data: { settings } })), false),
     }),

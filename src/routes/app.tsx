@@ -49,6 +49,7 @@ export const Route = createFileRoute("/app")({
 type NavItem = { label: string; to: string; section?: string; exact?: boolean; match?: string };
 
 const reportsNav: NavItem = { label: "Reports", to: "/app/reports" };
+const deliveryPointsNav: NavItem = { label: "Delivery points", to: "/app/admin/delivery-points" };
 
 // Accounts is not here: it belongs to the Super Admin, below.
 const systemAdminPages: NavItem[] = [
@@ -105,7 +106,7 @@ const navByRole: Record<Role, NavItem[]> = {
     { label: "My orders", to: "/app/my-orders" },
   ],
   "Factory Operator": [...operatorPages, reportsNav],
-  "Head Office Coordinator": [...coordinatorPages, reportsNav],
+  "Head Office Coordinator": [...coordinatorPages, deliveryPointsNav, reportsNav],
   "System Admin": [...systemAdminPages, reportsNav],
   // Super Admin oversees every staff area: its own team page, plus the System Admin,
   // Factory Operator and Head Office Coordinator workspaces.
@@ -129,6 +130,7 @@ const routeRoles: Array<[prefix: string, roles: RoleValue[]]> = [
   // Longest first: rolesFor takes the first match, and these sit under /app/admin.
   ["/app/admin/team", ["super_admin"]],
   ["/app/admin/accounts", ["super_admin"]],
+  ["/app/admin/delivery-points", ["head_office_coordinator", ...ADMINS]],
   ["/app/admin", ADMINS],
   ["/app/operator", OPERATOR],
   ["/app/orders", COORDINATOR],

@@ -11,10 +11,14 @@ export function ordinal(n: number): string {
   return `${n}${suffix}`;
 }
 
-/** "5", "5th", "5th Floor" and "5th fl" → "5"; "G", "Ground Floor" → "0"; "" → "". */
+/**
+ * "5", "5th", "5th Floor", "5th fl" and "5th Floor (Pubali Bank)" → "5"; "G", "Ground Floor" → "0";
+ * "" → "". A note in brackets (the guest form names a floor's tenant) doesn't change the floor.
+ */
 export function floorKey(raw: string | undefined): string {
   const s = (raw ?? "")
     .toLowerCase()
+    .replace(/\(.*?\)/g, "")
     .replace(/\b(floor|fl)\b\.?/g, "")
     .replace(/\s+/g, " ")
     .trim();

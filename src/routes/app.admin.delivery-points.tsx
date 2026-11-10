@@ -14,6 +14,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { PageHeader } from "@/components/page-header";
 import { useAppData } from "@/context/app-data";
 import type { DeliveryPoint } from "@/lib/types";
@@ -39,21 +49,53 @@ const blank: DeliveryPoint = {
 };
 
 function DeliveryPointsPage() {
-  const { deliveryPoints, saveDeliveryPoint, setDeliveryPointActive, orders } = useAppData();
+  const { deliveryPoints, saveDeliveryPoint, setDeliveryPointActive, deleteDeliveryPoint, orders } =
+    useAppData();
   const [draft, setDraft] = useState<DeliveryPoint | null>(null);
   const [isNew, setIsNew] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [removing, setRemoving] = useState<DeliveryPoint | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  async function remove() {
+    if (!removing || deleting) return;
+    setDeleting(true);
+    try {
+      // A refusal (the point is used by orders or batches) is shown as a toast by the data layer.
+      if (await deleteDeliveryPoint(removing.id)) {
+        toast.success(`${removing.name} deleted`);
+      }
+      setRemoving(null);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   async function save() {
-    if (!draft) return;
+    if (!draft || saving) return;
     if (!draft.name.trim() || !draft.address.trim()) {
       toast.error("Name and address are required.");
       return;
     }
-    // The database assigns the point's ID and records the audit entry.
-    const saved = await saveDeliveryPoint(draft, isNew);
-    if (!saved) return;
-    toast.success(`${saved.name} ${isNew ? "added" : "updated"}`);
-    setDraft(null);
+    // The database assigns the point's ID and records the audit entry. A failure is shown as a
+    // toast by the data layer, and the dialog stays open so nothing typed is lost.
+    setSaving(true);
+    try {
+      const saved = await saveDeliveryPoint(
+        {
+          ...draft,
+          name: draft.name.trim(),
+          address: draft.address.trim(),
+          coordinatorName: draft.coordinatorName.trim(),
+        },
+        isNew,
+      );
+      if (!saved) return;
+      toast.success(`${saved.name} ${isNew ? "added" : "updated"}`);
+      setDraft(null);
+    } finally {
+      setSaving(false);
+    }
   }
 
   function toggle(point: DeliveryPoint) {
@@ -107,17 +149,26 @@ function DeliveryPointsPage() {
                   <dd className="font-medium">{count}</dd>
                 </div>
               </dl>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-4"
-                onClick={() => {
-                  setDraft(p);
-                  setIsNew(false);
-                }}
-              >
-                Edit
-              </Button>
+              <div className="mt-4 flex gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setDraft(p);
+                    setIsNew(false);
+                  }}
+                >
+                  Edit
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive hover:text-destructive"
+                  onClick={() => setRemoving(p)}
+                >
+                  Delete
+                </Button>
+              </div>
             </motion.div>
           );
         })}
@@ -151,10 +202,37 @@ function DeliveryPointsPage() {
             </div>
           ) : null}
           <DialogFooter>
-            <Button onClick={save}>Save</Button>
+            <Button onClick={save} disabled={saving}>
+              {saving ? "Saving…" : "Save"}
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={!!removing} onOpenChange={(v) => !v && !deleting && setRemoving(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete {removing?.name}?</AlertDialogTitle>
+            <AlertDialogDescription>
+              This cannot be undone. A point that orders or batches already use can&apos;t be
+              deleted; switch it off instead so it is no longer offered.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={(e) => {
+                e.preventDefault();
+                void remove();
+              }}
+            >
+              {deleting ? "Deleting…" : "Delete"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

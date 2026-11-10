@@ -43,7 +43,13 @@ const SYSTEM_ADMIN: Permission[] = [
 const GRANTS: Record<RoleValue, readonly Permission[]> = {
   employee: ["orders.book"],
   factory_operator: ["batches.manage", "reports.view"],
-  head_office_coordinator: ["orders.manage", "collections.manage", "reports.view"],
+  // The coordinator runs the pickup points day to day, so they may add and edit them too.
+  head_office_coordinator: [
+    "orders.manage",
+    "collections.manage",
+    "reports.view",
+    "delivery_points.manage",
+  ],
   system_admin: SYSTEM_ADMIN,
   // Super Admin can do everything a System Admin can, and owns the staff lifecycle and the
   // Accounts console.

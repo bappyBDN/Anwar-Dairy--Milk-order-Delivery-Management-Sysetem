@@ -94,6 +94,11 @@ export const setDeliveryPointActiveFn = createServerFn({ method: "POST" })
   .validator(schema.deliveryPointActiveInput)
   .handler(async ({ data }) => (await server()).setDeliveryPointActive(data));
 
+/** Refused for a point any order or batch uses; checked in the server module. */
+export const deleteDeliveryPointFn = createServerFn({ method: "POST" })
+  .validator(schema.deliveryPointIdInput)
+  .handler(async ({ data }) => (await server()).deleteDeliveryPoint(data));
+
 export const saveSettingsFn = createServerFn({ method: "POST" })
   .validator(schema.saveSettingsInput)
   .handler(async ({ data }) => (await server()).saveSettings(data));

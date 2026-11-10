@@ -36,6 +36,7 @@ import type {
   ConfirmOrderInput,
   CreateBatchInput,
   DeliveryPointActiveInput,
+  DeliveryPointIdInput,
   DeliveryRecordInput,
   EmployeeActiveInput,
   EmployeeIdInput,
@@ -1611,6 +1612,44 @@ export async function setDeliveryPointActive({ id, active }: DeliveryPointActive
       record: id,
       oldValue: active ? "Inactive" : "Active",
       newValue: active ? "Active" : "Inactive",
+    });
+  });
+}
+
+/**
+ * Removes a delivery point for good. Only a point nothing refers to can go: orders and batches
+ * keep their pickup point for history and reports, so a point that has been used is refused with
+ * a pointer to switching it off instead.
+ */
+export async function deleteDeliveryPoint({ id }: DeliveryPointIdInput) {
+  const user = await requirePermission("delivery_points.manage");
+  return mutate(user, async (tx) => {
+    const [point] = await tx<Row[]>`select name from delivery_points where id = ${id} for update`;
+    if (!point) throw new AppError(`Delivery point ${id} doesn't exist.`);
+
+    const [{ orders, batches }] = (await tx<Row[]>`
+      select (select count(*)::int from orders where delivery_point_id = ${id}) as orders,
+             (select count(*)::int from batch_delivery_points where delivery_point_id = ${id})
+               as batches`) as unknown as [{ orders: number; batches: number }];
+    if (orders > 0 || batches > 0) {
+      const used = [
+        orders ? `${orders} order${orders === 1 ? "" : "s"}` : "",
+        batches ? `${batches} batch${batches === 1 ? "" : "es"}` : "",
+      ]
+        .filter(Boolean)
+        .join(" and ");
+      throw new AppError(
+        `${point.name} can't be deleted: ${used} use it. Switch it off instead to stop it being offered.`,
+      );
+    }
+
+    await tx`delete from delivery_points where id = ${id}`;
+    await audit(tx, {
+      actor: user.fullName,
+      action: "Deleted delivery point",
+      record: id,
+      oldValue: point.name,
+      newValue: "—",
     });
   });
 }

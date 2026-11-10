@@ -12,10 +12,26 @@ export function normalisePhone(raw: string): string {
 }
 const BD_MOBILE = /^01[3-9]\d{8}$/;
 
-/** The floors the guest form offers, stored as written ("5th Floor") in orders.guest_floor. */
+/** Floors let to other organisations, named with the tenant so guests recognise their own. */
+const FLOOR_TENANTS: Record<number, string> = {
+  2: "Pubali Islamic Banking",
+  3: "City Insurance",
+  4: "City Insurance",
+  5: "Pubali Bank",
+  7: "Pubali Bank",
+};
+
+/**
+ * The floors the guest form offers, stored as written ("5th Floor (Pubali Bank)") in
+ * orders.guest_floor. floorKey() reads the number, so a tenant's name doesn't split a floor.
+ */
 export const GUEST_FLOORS = [
   "Ground Floor",
-  ...Array.from({ length: 15 }, (_, i) => `${ordinal(i + 1)} Floor`),
+  ...Array.from({ length: 15 }, (_, i) => {
+    const n = i + 1;
+    const tenant = FLOOR_TENANTS[n];
+    return tenant ? `${ordinal(n)} Floor (${tenant})` : `${ordinal(n)} Floor`;
+  }),
 ] as [string, ...string[]];
 
 export const guestOrderInput = z.object({

@@ -1,6 +1,7 @@
+import { Link } from "@tanstack/react-router";
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
-import { Clock, MapPin, Truck } from "lucide-react";
+import { Clock, MapPin, Truck, UserRound } from "lucide-react";
 import type { PublicBatchStatus } from "@/server/public-batch.server";
 import { countdown, dateShort, taka } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -19,10 +20,32 @@ import { MilkGlassScene } from "@/components/landing/MilkGlassScene";
 export function LiveBatchCard({
   batch,
   compact = false,
+  ignoreCutoff = false,
+  showGuestOrders = false,
 }: {
   batch: PublicBatchStatus | null;
   compact?: boolean;
+  /** Guest ordering has no cutoff: no countdown and no "closed" line, only stock closes it. */
+  ignoreCutoff?: boolean;
+  /**
+   * Once employee booking has closed (the cut-off has passed) but the batch is still Active with
+   * litres left, say that guests can still order. Before the cut-off the card is as usual.
+   */
+  showGuestOrders?: boolean;
 }) {
+  // The cut-off passes while the page is open, so the guest line has to appear on its own.
+  const [, tick] = useState(0);
+  useEffect(() => {
+    if (!showGuestOrders) return;
+    const id = setInterval(() => tick((n) => n + 1), 1000);
+    return () => clearInterval(id);
+  }, [showGuestOrders]);
+  const guestOrdersOpen =
+    showGuestOrders &&
+    !!batch &&
+    batch.status === "Active" &&
+    batch.remainingLitres > 0 &&
+    !countdown(batch.bookingCutoff);
   const fill = batch
     ? Math.min(1, Math.max(0, batch.remainingLitres / Math.max(1, batch.saleableLitres)))
     : 0;
@@ -83,8 +106,24 @@ export function LiveBatchCard({
                 <span className="font-normal text-muted-foreground">/ litre</span>
               </p>
             ) : null}
+            {guestOrdersOpen ? (
+              <Link
+                to="/guest-order"
+                className="glass-pill inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-primary transition-colors hover:bg-primary/10"
+                title="No organization email or Employee ID needed"
+              >
+                <UserRound className="size-3.5" aria-hidden="true" />
+                Guest orders open
+              </Link>
+            ) : null}
           </div>
-          <Readout batch={batch} fill={fill} compact={compact} />
+          <Readout
+            batch={batch}
+            fill={fill}
+            compact={compact}
+            ignoreCutoff={ignoreCutoff}
+            guestOrdersOpen={guestOrdersOpen}
+          />
           {batch ? (
             <footer
               className={cn(
@@ -141,10 +180,14 @@ function Readout({
   batch,
   fill,
   compact,
+  ignoreCutoff,
+  guestOrdersOpen,
 }: {
   batch: PublicBatchStatus | null;
   fill: number;
   compact: boolean;
+  ignoreCutoff: boolean;
+  guestOrdersOpen: boolean;
 }) {
   const [, tick] = useState(0);
   // The cut-off is a clock, so it has to move on its own.
@@ -167,7 +210,7 @@ function Readout({
     );
   }
 
-  const left = countdown(batch.bookingCutoff);
+  const left = ignoreCutoff ? null : countdown(batch.bookingCutoff);
   const soldOut = batch.remainingLitres === 0;
   const percent = Math.round(fill * 100);
 
@@ -210,15 +253,19 @@ function Readout({
         className={cn(
           "flex items-center gap-1.5",
           compact ? "mt-2 text-xs" : "mt-3 text-sm",
-          soldOut || !left ? "font-medium text-foreground" : "text-muted-foreground",
+          soldOut || (!left && !ignoreCutoff) ? "font-medium text-foreground" : "text-muted-foreground",
         )}
       >
         <Clock className="size-4 text-primary" aria-hidden="true" />
         {soldOut
           ? "Sold out — every litre is booked"
-          : left
-            ? `${percent}% still available · bookings close at ${closingTime(batch.bookingCutoff)}`
-            : "Bookings are closed for today"}
+          : ignoreCutoff
+            ? `${percent}% still available · open until sold out`
+            : left
+              ? `${percent}% still available · bookings close at ${closingTime(batch.bookingCutoff)}`
+              : guestOrdersOpen
+                ? "Employee booking closed · guest orders are still open"
+                : "Bookings are closed for today"}
       </p>
     </div>
   );
