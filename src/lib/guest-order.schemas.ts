@@ -12,7 +12,7 @@ export function normalisePhone(raw: string): string {
 }
 const BD_MOBILE = /^01[3-9]\d{8}$/;
 
-/** Floors let to other organisations, named with the tenant so guests recognise their own. */
+/** Floors let to other organisations, named with the tenant; every other floor is AGI's own. */
 const FLOOR_TENANTS: Record<number, string> = {
   2: "Pubali Islamic Banking",
   3: "City Insurance",
@@ -22,16 +22,17 @@ const FLOOR_TENANTS: Record<number, string> = {
 };
 
 /**
- * The floors the guest form offers, stored as written ("5th Floor (Pubali Bank)") in
- * orders.guest_floor. floorKey() reads the number, so a tenant's name doesn't split a floor.
+ * The floors of Baitul Hossain Building the guest form offers, each named with who occupies it,
+ * stored as written ("5th Floor (Pubali Bank)") in orders.guest_floor. floorKey() reads the
+ * number, so the name in brackets doesn't split a floor.
  */
 export const GUEST_FLOORS = [
-  "Ground Floor",
+  "Ground Floor (AGI)",
   ...Array.from({ length: 15 }, (_, i) => {
     const n = i + 1;
-    const tenant = FLOOR_TENANTS[n];
-    return tenant ? `${ordinal(n)} Floor (${tenant})` : `${ordinal(n)} Floor`;
+    return `${ordinal(n)} Floor (${FLOOR_TENANTS[n] ?? "AGI"})`;
   }),
+  "Dining Floor (AGI)",
 ] as [string, ...string[]];
 
 /** Pickup points where guests are asked for their floor: Baitul Hossain Building (AGI). */
