@@ -34,6 +34,11 @@ export const GUEST_FLOORS = [
   }),
 ] as [string, ...string[]];
 
+/** Pickup points where guests are asked for their floor: Baitul Hossain Building (AGI). */
+export function pickupPointNeedsFloor(pointName: string | undefined): boolean {
+  return /baitul\s+hossain/i.test(pointName ?? "");
+}
+
 export const guestOrderInput = z.object({
   batchNo: z.string().trim().min(1).max(60),
   name: z.string().trim().min(2, "Enter your full name.").max(120, "Keep the name shorter."),
@@ -57,9 +62,15 @@ export const guestOrderInput = z.object({
       (v) => !v?.endsWith(`@${ALLOWED_EMAIL_DOMAIN}`),
       "This is a company address. Use Book Milk and sign in with your company account instead.",
     ),
-  // Guests collect from a pickup point, so the form asks where they sit and who they are rather
-  // than for an address.
-  floor: z.enum(GUEST_FLOORS, { errorMap: () => ({ message: "Choose your floor." }) }),
+  // Guests collect from a pickup point, so the form asks who they are rather than for an address,
+  // and for their floor only at a multi-storey pickup point (pickupPointNeedsFloor). The server
+  // enforces that rule once it knows the point's name.
+  floor: z
+    .union([z.enum(GUEST_FLOORS), z.literal("")], {
+      errorMap: () => ({ message: "Choose your floor." }),
+    })
+    .optional()
+    .transform((v) => v || undefined),
   profile: z
     .string()
     .trim()

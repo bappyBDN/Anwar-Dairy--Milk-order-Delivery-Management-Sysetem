@@ -33,19 +33,24 @@ export function LiveBatchCard({
    */
   showGuestOrders?: boolean;
 }) {
-  // The cut-off passes while the page is open, so the guest line has to appear on its own.
+  // The cut-off passes while the page is open, so the guest line has to appear, and the delivery
+  // line go, on their own.
   const [, tick] = useState(0);
+  const hasBatch = !!batch;
   useEffect(() => {
-    if (!showGuestOrders) return;
+    if (!hasBatch) return;
     const id = setInterval(() => tick((n) => n + 1), 1000);
     return () => clearInterval(id);
-  }, [showGuestOrders]);
+  }, [hasBatch]);
+  // Employee booking is open until the cut-off. After it only guests can still order, and the
+  // delivery date, window and points are left off: they describe the employee booking round.
+  const bookingOpen = !!batch && !!countdown(batch.bookingCutoff);
   const guestOrdersOpen =
     showGuestOrders &&
     !!batch &&
     batch.status === "Active" &&
     batch.remainingLitres > 0 &&
-    !countdown(batch.bookingCutoff);
+    !bookingOpen;
   const fill = batch
     ? Math.min(1, Math.max(0, batch.remainingLitres / Math.max(1, batch.saleableLitres)))
     : 0;
@@ -124,7 +129,7 @@ export function LiveBatchCard({
             ignoreCutoff={ignoreCutoff}
             guestOrdersOpen={guestOrdersOpen}
           />
-          {batch ? (
+          {batch && bookingOpen ? (
             <footer
               className={cn(
                 "flex flex-wrap gap-x-5 gap-y-2 border-t border-border/70 text-muted-foreground",

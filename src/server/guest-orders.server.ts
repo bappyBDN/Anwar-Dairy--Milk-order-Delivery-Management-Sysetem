@@ -13,6 +13,7 @@ import { escapeHtml, layout, sendMail } from "./auth/mail.server";
 import { AppError } from "@/lib/app-error";
 import {
   guestOrderInput,
+  pickupPointNeedsFloor,
   type GuestBookingInfo,
   type GuestOrderInput,
   type GuestOrderResult,
@@ -124,6 +125,9 @@ export async function placeGuestOrder(raw: GuestOrderInput): Promise<GuestOrderR
       join delivery_points p on p.id = bdp.delivery_point_id
       where bdp.batch_no = ${input.batchNo} and bdp.delivery_point_id = ${input.deliveryPointId}`;
     if (!point) throw new AppError("Choose one of this batch's pickup points.");
+    const needsFloor = pickupPointNeedsFloor(point["name"] as string);
+    if (needsFloor && !input.floor) throw new AppError("Choose your floor.");
+    const floor = needsFloor ? (input.floor ?? null) : null;
 
     const [{ booked }] = (await tx<Row[]>`
       select coalesce(sum(litres), 0)::float8 as booked from orders
@@ -142,7 +146,7 @@ export async function placeGuestOrder(raw: GuestOrderInput): Promise<GuestOrderR
       values ('ORD-' || nextval('order_no_seq'), null, ${input.batchNo}, ${input.litres},
               ${batch["rate_per_litre"] as string}, ${input.deliveryPointId}, 'Pending',
               ${input.paymentMethod}, ${input.name}, ${input.phone}, ${input.email ?? null},
-              ${input.floor}, ${input.profile}, ${ip})
+              ${floor}, ${input.profile}, ${ip})
       returning order_no, amount`;
 
     await tx`

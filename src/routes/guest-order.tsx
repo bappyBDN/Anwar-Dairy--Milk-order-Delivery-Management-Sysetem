@@ -1,6 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CheckCircle2, Loader2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import {
+  ArrowRight,
+  CheckCircle2,
+  Info,
+  Loader2,
+  MapPin,
+  Milk,
+  UserRound,
+  type LucideIcon,
+} from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import logoUrl from "@/assets/anwar-organic-logo.png";
+import aglLogoUrl from "@/assets/agl_logo.png";
 import { AuthHeading, AuthShell, FieldError } from "@/components/auth/AuthShell";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -23,6 +34,7 @@ import type { PublicBatchStatus } from "@/server/public-batch.server";
 import {
   GUEST_FLOORS,
   guestOrderInput,
+  pickupPointNeedsFloor,
   type GuestBookingInfo,
   type GuestOrderResult,
 } from "@/lib/guest-order.schemas";
@@ -47,6 +59,20 @@ export const Route = createFileRoute("/guest-order")({
 });
 
 type Field = "name" | "phone" | "email" | "floor" | "profile" | "deliveryPointId" | "litres";
+
+/** A small heading over each group of fields: Your details, Pickup, Order. */
+function SectionTitle({ icon: Icon, children }: { icon: LucideIcon; children: ReactNode }) {
+  return (
+    <div className="flex items-center gap-2 border-b border-border pb-2">
+      <span className="flex size-7 items-center justify-center rounded-md bg-primary/10 text-primary">
+        <Icon className="size-4" />
+      </span>
+      <h2 className="text-xs font-semibold uppercase tracking-wider text-primary-deep">
+        {children}
+      </h2>
+    </div>
+  );
+}
 
 const dhakaDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { timeZone: "Asia/Dhaka", dateStyle: "medium" });
@@ -86,10 +112,17 @@ function GuestOrderPage() {
   const soldOut = maxLitres < batch.minLitres;
   const litres = Number(form.litres) || 0;
   const point = batch.points.find((p) => p.id === form.deliveryPointId);
+  const needsFloor = pickupPointNeedsFloor(point?.name);
 
   function set<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
     setForm((f) => ({ ...f, [key]: value }));
     setErrors((e) => ({ ...e, [key]: undefined }));
+  }
+
+  // The floor is only asked at Baitul Hossain Building, so changing point clears it.
+  function choosePoint(id: string) {
+    setForm((f) => ({ ...f, deliveryPointId: id, floor: "" }));
+    setErrors(({ deliveryPointId: _point, floor: _floor, ...rest }) => rest);
   }
 
   async function submit(event: FormEvent) {
@@ -119,6 +152,7 @@ function GuestOrderPage() {
       next.litres = `Choose between ${batch.minLitres} and ${maxLitres} L.`;
     }
     if (!form.deliveryPointId) next.deliveryPointId = "Choose a pickup point.";
+    if (needsFloor && !form.floor) next.floor = "Choose your floor.";
     if (Object.keys(next).length) {
       setErrors(next);
       setMessage("Please fix the highlighted fields.");
@@ -174,7 +208,42 @@ function GuestOrderPage() {
   }
 
   return (
-    <AuthShell width="wide">
+    <AuthShell width="wide" hideLogo>
+      {/* Branded header: the Anwar Organic and Anwar Group logos either side of the title. It is
+          white, like the logos' own backgrounds (the group logo is a JPEG on pure white), so both
+          sit straight on it with no box around them; the brand green is the strip along the top.
+          It bleeds to the card's edges, so it undoes the card's padding. */}
+      <div className="-mx-6 -mt-6 mb-6 overflow-hidden rounded-t-xl border-b border-border bg-card sm:-mx-8 sm:-mt-8">
+        <div aria-hidden="true" className="h-1.5 bg-gradient-to-r from-primary-deep to-primary" />
+        <div className="flex items-center gap-4 px-6 py-4 sm:px-8">
+          <Link to="/" className="shrink-0">
+            <img
+              src={logoUrl}
+              alt="Anwar Organic"
+              width={83}
+              height={80}
+              className="h-16 w-auto sm:h-20"
+            />
+          </Link>
+          <div className="min-w-0 flex-1">
+            <h1 className="font-display text-xl font-bold text-primary-deep sm:text-2xl">
+              Order Fresh Milk
+            </h1>
+            <p className="text-sm text-muted-foreground">Anwar Organic Dairy Farm</p>
+            <span className="mt-2 inline-block rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">
+              An Anwar Group Initiative
+            </span>
+          </div>
+          <img
+            src={aglLogoUrl}
+            alt="Anwar Group"
+            width={512}
+            height={390}
+            className="h-14 w-auto shrink-0 sm:h-20"
+          />
+        </div>
+      </div>
+
       {/* The same batch card as the landing page hero: litres left, rate, closing time and
           delivery, in place of a heading and a line of batch details. */}
       {live ? (
@@ -196,6 +265,7 @@ function GuestOrderPage() {
       ) : null}
 
       <form className="space-y-4" onSubmit={submit} noValidate>
+        <SectionTitle icon={UserRound}>Your details</SectionTitle>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="guest-name">Full Name</Label>
@@ -210,6 +280,20 @@ function GuestOrderPage() {
             <FieldError message={errors.name} />
           </div>
           <div className="space-y-2">
+            <Label htmlFor="guest-profile">Profile Description</Label>
+            <Input
+              id="guest-profile"
+              value={form.profile}
+              placeholder="e.g. Director/GM, AOPL/Executive, ACSL/Accounts/Office Assistant/Outsider"
+              onChange={(e) => set("profile", e.target.value)}
+              className={errors.profile ? "border-destructive" : ""}
+            />
+            <FieldError message={errors.profile} />
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
             <Label htmlFor="guest-phone">Phone Number</Label>
             <Input
               id="guest-phone"
@@ -223,84 +307,82 @@ function GuestOrderPage() {
             />
             <FieldError message={errors.phone} />
           </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="guest-email">
-            Personal Email <span className="font-normal text-muted-foreground">(optional)</span>
-          </Label>
-          <Input
-            id="guest-email"
-            type="email"
-            value={form.email}
-            autoComplete="email"
-            placeholder="you@example.com"
-            onChange={(e) => set("email", e.target.value)}
-            className={errors.email ? "border-destructive" : ""}
-          />
-          {errors.email ? (
-            <FieldError message={errors.email} />
-          ) : (
-            <p className="text-xs text-muted-foreground">
-              Add one to get your order confirmation by email.
-            </p>
-          )}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-[17rem_1fr]">
           <div className="space-y-2">
-            <Label htmlFor="guest-floor">Floor</Label>
-            <Select value={form.floor} onValueChange={(v) => set("floor", v)}>
-              <SelectTrigger id="guest-floor" className={errors.floor ? "border-destructive" : ""}>
-                <SelectValue placeholder="Select floor" />
+            <Label htmlFor="guest-email">
+              Personal Email <span className="font-normal text-muted-foreground">(optional)</span>
+            </Label>
+            <Input
+              id="guest-email"
+              type="email"
+              value={form.email}
+              autoComplete="email"
+              placeholder="you@example.com"
+              onChange={(e) => set("email", e.target.value)}
+              className={errors.email ? "border-destructive" : ""}
+            />
+            {errors.email ? (
+              <FieldError message={errors.email} />
+            ) : (
+              <p className="text-xs text-muted-foreground">
+                Add one to get your order confirmation by email.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="pt-2">
+          <SectionTitle icon={MapPin}>Pickup</SectionTitle>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className={needsFloor ? "space-y-2" : "space-y-2 sm:col-span-2"}>
+            <Label htmlFor="guest-point">Pickup Point</Label>
+            <Select value={form.deliveryPointId} onValueChange={choosePoint}>
+              <SelectTrigger
+                id="guest-point"
+                className={errors.deliveryPointId ? "border-destructive" : ""}
+              >
+                <SelectValue placeholder="Select pickup point" />
               </SelectTrigger>
               <SelectContent>
-                {GUEST_FLOORS.map((f) => (
-                  <SelectItem key={f} value={f}>
-                    {f}
+                {batch.points.map((p) => (
+                  <SelectItem key={p.id} value={p.id}>
+                    {p.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
-            <FieldError message={errors.floor} />
+            {errors.deliveryPointId ? (
+              <FieldError message={errors.deliveryPointId} />
+            ) : point?.address ? (
+              <p className="text-xs text-muted-foreground">{point.address}</p>
+            ) : null}
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="guest-profile">Profile Description</Label>
-            <Input
-              id="guest-profile"
-              value={form.profile}
-              placeholder="e.g. Director/GM, AOPL/Executive, ACSL/Accounts/Office Assistant/Outsider"
-              onChange={(e) => set("profile", e.target.value)}
-              className={errors.profile ? "border-destructive" : ""}
-            />
-            <FieldError message={errors.profile} />
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <Label htmlFor="guest-point">Pickup Point</Label>
-          <Select value={form.deliveryPointId} onValueChange={(v) => set("deliveryPointId", v)}>
-            <SelectTrigger
-              id="guest-point"
-              className={errors.deliveryPointId ? "border-destructive" : ""}
-            >
-              <SelectValue placeholder="Select pickup point" />
-            </SelectTrigger>
-            <SelectContent>
-              {batch.points.map((p) => (
-                <SelectItem key={p.id} value={p.id}>
-                  {p.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          {errors.deliveryPointId ? (
-            <FieldError message={errors.deliveryPointId} />
-          ) : point?.address ? (
-            <p className="text-xs text-muted-foreground">{point.address}</p>
+          {needsFloor ? (
+            <div className="space-y-2">
+              <Label htmlFor="guest-floor">Floor</Label>
+              <Select value={form.floor} onValueChange={(v) => set("floor", v)}>
+                <SelectTrigger
+                  id="guest-floor"
+                  className={errors.floor ? "border-destructive" : ""}
+                >
+                  <SelectValue placeholder="Select floor" />
+                </SelectTrigger>
+                <SelectContent>
+                  {GUEST_FLOORS.map((f) => (
+                    <SelectItem key={f} value={f}>
+                      {f}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FieldError message={errors.floor} />
+            </div>
           ) : null}
         </div>
 
+        <div className="pt-2">
+          <SectionTitle icon={Milk}>Order</SectionTitle>
+        </div>
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="guest-litres">Quantity (litres)</Label>
@@ -319,8 +401,8 @@ function GuestOrderPage() {
               <FieldError message={errors.litres} />
             ) : (
               <p className="text-xs text-muted-foreground">
-                {batch.minLitres}–{Math.max(batch.minLitres, maxLitres)} L
-                {litres > 0 ? ` · Tk ${litres * batch.ratePerLitre}` : ""}
+                {batch.minLitres}–{Math.max(batch.minLitres, maxLitres)} L · Tk {batch.ratePerLitre}{" "}
+                per litre
               </p>
             )}
           </div>
@@ -337,9 +419,27 @@ function GuestOrderPage() {
           </div>
         </div>
 
+        <div className="flex items-center justify-between rounded-lg border border-accent/50 bg-accent/15 px-4 py-3">
+          <span className="text-sm text-muted-foreground">
+            Total{litres > 0 ? ` (${litres} L × Tk ${batch.ratePerLitre})` : ""}
+          </span>
+          <span className="font-display text-xl font-bold text-primary-deep">
+            Tk {litres > 0 ? litres * batch.ratePerLitre : 0}
+          </span>
+        </div>
+
+        <div className="flex gap-3 rounded-lg border border-l-4 border-primary/30 border-l-primary bg-primary/10 p-4 text-sm text-primary-deep">
+          <Info className="mt-0.5 size-5 shrink-0 text-primary" />
+          <p>
+            <strong>Note:</strong> An Anwar Organic representative will visit you shortly to collect
+            payment and deliver the products at your convenience.
+          </p>
+        </div>
+
         <Button type="submit" className="w-full" size="lg" disabled={submitting || soldOut}>
           {submitting ? <Loader2 className="size-4 animate-spin" /> : null}
           Place Order
+          {submitting ? null : <ArrowRight className="size-4" />}
         </Button>
 
         <p className="text-center text-sm text-muted-foreground">

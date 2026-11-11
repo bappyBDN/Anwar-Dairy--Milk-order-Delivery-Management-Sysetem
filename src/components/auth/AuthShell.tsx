@@ -8,16 +8,21 @@ import logoUrl from "@/assets/anwar-organic-logo.png";
 export function AuthShell({
   children,
   width = "narrow",
+  hideLogo = false,
 }: {
   children: ReactNode;
   width?: "narrow" | "wide";
+  /** For a page whose card carries its own branded header with the logo. */
+  hideLogo?: boolean;
 }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-5 py-12">
-      <Link to="/" className="mb-6 flex items-center gap-2">
-        <img src={logoUrl} alt="Anwar Organic" width={83} height={80} className="h-20 w-auto" />
-        <span className="font-display text-xl font-extrabold">Anwar Organic</span>
-      </Link>
+      {hideLogo ? null : (
+        <Link to="/" className="mb-6 flex items-center gap-2">
+          <img src={logoUrl} alt="Anwar Organic" width={83} height={80} className="h-20 w-auto" />
+          <span className="font-display text-xl font-extrabold">Anwar Organic</span>
+        </Link>
+      )}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
