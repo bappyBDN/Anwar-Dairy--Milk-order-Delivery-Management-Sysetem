@@ -43,7 +43,7 @@ export const Route = createFileRoute("/guest-order")({
   head: () => ({
     meta: [
       { title: "Order Milk — Anwar Organic" },
-      { name: "description", content: "Order fresh whole milk from today's batch." },
+      { name: "description", content: "Order natural whole milk from today's batch." },
     ],
   }),
   // The form's own batch details, and the landing page's live view of the same batch for the card
@@ -227,7 +227,7 @@ function GuestOrderPage() {
           </Link>
           <div className="min-w-0 flex-1">
             <h1 className="font-display text-xl font-bold text-primary-deep sm:text-2xl">
-              Order Fresh Whole Milk
+              Order Natural Whole Milk
             </h1>
             <p className="text-sm text-muted-foreground">Anwar Organic Dairy Farm</p>
             <span className="mt-2 inline-block rounded-full bg-accent px-2.5 py-0.5 text-xs font-semibold text-accent-foreground">

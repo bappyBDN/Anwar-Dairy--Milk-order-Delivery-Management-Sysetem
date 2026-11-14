@@ -495,7 +495,7 @@ function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `anwar-fresh-report-${view}.csv`;
+    a.download = `anwar-organic-report-${view}.csv`;
     a.click();
     URL.revokeObjectURL(url);
     toast.success("Report downloaded");

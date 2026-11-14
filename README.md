@@ -1,6 +1,6 @@
 # Remix of Anwar Agro
 
-Anwar Fresh — Lovable Build Playbook
+Anwar Organic — Lovable Build Playbook
 
 A 5-credit plan to build the full frontend prototype from the system design doc
 
@@ -20,7 +20,7 @@ Foundation, design system, landing page, login, app shell
 
 Paste this as your very first message on lovable.dev.
 
-Build "Anwar Fresh" — a frontend-only prototype (no backend, no Supabase, no
+Build "Anwar Organic" — a frontend-only prototype (no backend, no Supabase, no
 real auth) for an internal employee milk-ordering platform for Anwar Agro
 Farms, a concern of Anwar Group of Industries. This is a demo built with
 realistic mock data, not a production system. Use React + TypeScript + Vite +
@@ -34,7 +34,7 @@ available litres, price per litre, and a delivery window. Eligible employees
 get a link, book a quantity before a cut-off time, and stock reduces live the
 instant they confirm, so the batch can never be oversold. Head-office staff
 fulfill orders from one delivery list, mark collection, and the day is
-reconciled at close. One product only (Fresh Whole Milk, litres), fixed
+reconciled at close. One product only (Natural Whole Milk, litres), fixed
 delivery points, no payment gateway — just Paid/Unpaid tracking. Currency is
 Bangladeshi Taka (৳).
 
@@ -64,7 +64,7 @@ not inline hex codes scattered through components:
 
 LANDING PAGE ("/") — public, no login required. Sections in order:
 
-1. Sticky top nav: "Anwar Fresh" wordmark left, in-page links (How it works,
+1. Sticky top nav: "Anwar Organic" wordmark left, in-page links (How it works,
    For your team), a "Sign in" button right. No hero label/eyebrow above the
    logo.
 
@@ -102,7 +102,7 @@ LANDING PAGE ("/") — public, no login required. Sections in order:
    average booking time", "0 overbooking incidents", "100% of changes
    audited", "1 batch, fully reconciled daily".
 
-6. Footer: Anwar Fresh wordmark, "An Anwar Agro Farms system", copyright.
+6. Footer: Anwar Organic wordmark, "An Anwar Agro Farms system", copyright.
 
 LOGIN SCREEN ("/login") — mock company SSO, nothing functional needs to
 authenticate: a card with "Continue with Microsoft" and "Continue with
@@ -142,7 +142,7 @@ RIGHT AFTER PROMPT 1 — paste into Project Settings → Knowledge (free)
 
 Do this before sending Prompt 2. Open your new project, go to Project Settings → Knowledge, and paste the entire block below. It is a settings field, not a chat message — it costs nothing, and it's automatically included with every future prompt, so Prompts 2–4 don't need to repeat any of this.
 
-PROJECT: Anwar Fresh — internal employee milk ordering & distribution
+PROJECT: Anwar Organic — internal employee milk ordering & distribution
 prototype for Anwar Agro Farms (a concern of Anwar Group of Industries).
 Frontend-only demo with realistic mock data. No backend, no Supabase, no real
 authentication — everything lives in the shared AppDataProvider React Context
@@ -179,7 +179,7 @@ MOCK DATA MODEL — keep these as typed objects/interfaces:
   Akter, Shakil Ahmed, Ayesha Siddika, Tanvir Rahman, Sultana Razia, Imran
   Kabir, Mahmuda Khatun — vary freely, keep it realistic, roughly 20-24
   employees total so lists never look sparse).
-- DailyMilkBatch: batchNo, productionDate, product ("Fresh Whole Milk"),
+- DailyMilkBatch: batchNo, productionDate, product ("Natural Whole Milk"),
   producedLitres, saleableLitres, ratePerLitre (৳), minOrder, maxOrder,
   employeeCap, bookingCutoff, deliveryDate, deliveryWindow, deliveryPoints[],
   note, status (Draft | Active | Paused | SoldOut | Closed).
@@ -245,7 +245,7 @@ PROMPT 2 (1 credit)
 
 Employee flow + Factory Operator flow
 
-Continuing the Anwar Fresh project. Build these pages fully and wire every
+Continuing the Anwar Organic project. Build these pages fully and wire every
 interaction to the shared AppDataProvider — actions should visibly change
 state, not just look static.
 
@@ -296,7 +296,7 @@ PROMPT 3 (1 credit)
 
 Coordinator + Finance + Admin + Reports
 
-Continuing the Anwar Fresh project. Build out the remaining role experiences,
+Continuing the Anwar Organic project. Build out the remaining role experiences,
 wired to the same shared mock data.
 
 HEAD OFFICE COORDINATOR
@@ -343,7 +343,7 @@ PROMPT 4 (1 credit)
 
 Polish & the "impressive" pass
 
-Continuing the Anwar Fresh project. This is a refinement pass — improve
+Continuing the Anwar Organic project. This is a refinement pass — improve
 what exists rather than rebuilding it.
 
 1. Landing page: confirm the hero liquid/counter animation, the how-it-works

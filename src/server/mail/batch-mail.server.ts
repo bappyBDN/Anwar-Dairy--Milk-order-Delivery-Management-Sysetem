@@ -91,7 +91,7 @@ export function bookingEmail(input: {
        ${
          draft
            ? renderMailHtml(draft.body)
-           : `<p>A new batch of fresh whole milk has been published. Book the litres you want before
+           : `<p>A new batch of natural whole milk has been published. Book the litres you want before
        bookings close.</p>`
        }
        <table role="presentation" cellpadding="0" cellspacing="0" border="0"

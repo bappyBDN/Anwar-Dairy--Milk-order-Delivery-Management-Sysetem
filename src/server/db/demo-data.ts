@@ -92,7 +92,7 @@ export const ACTIVE_BATCH_NO = "BATCH-2409";
 export const activeBatch: DailyMilkBatch = {
   batchNo: ACTIVE_BATCH_NO,
   productionDate: atOffset(0, 6),
-  product: "Fresh Whole Milk",
+  product: "Natural Whole Milk",
   producedLitres: 640,
   saleableLitres: 600,
   bookedLitres: 0,
@@ -127,7 +127,7 @@ export const historicalBatches: DailyMilkBatch[] = historyShape.map((h, i) => {
   return {
     batchNo: `BATCH-${2408 - i}`,
     productionDate: atOffset(daysAgo, 6),
-    product: "Fresh Whole Milk",
+    product: "Natural Whole Milk",
     producedLitres: h.produced,
     saleableLitres: h.saleable,
     bookedLitres: h.booked,

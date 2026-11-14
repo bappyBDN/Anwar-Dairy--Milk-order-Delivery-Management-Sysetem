@@ -173,7 +173,7 @@ function NewBatch() {
     }
     const saved = await addBatch({
       productionDate: atTime(productionDate, "06:00").toISOString(),
-      product: "Fresh Whole Milk",
+      product: "Natural Whole Milk",
       producedLitres: produced,
       saleableLitres: saleable,
       ratePerLitre: rate,

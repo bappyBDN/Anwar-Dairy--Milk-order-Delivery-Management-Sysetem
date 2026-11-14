@@ -1,4 +1,4 @@
-# Anwar Fresh — Milk Ordering System
+# Anwar Organic — Milk Ordering System
 
 Internal employee milk ordering platform for Anwar Agro Farms, Anwar Group of Industries.
 

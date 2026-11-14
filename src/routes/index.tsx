@@ -29,17 +29,17 @@ import type { AuthUser } from "@/lib/auth-types";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Anwar Organic | Fresh Whole Milk" },
+      { title: "Anwar Organic | Natural Whole Milk" },
       {
         name: "description",
         content:
-          "Fresh Whole Milk from Anwar Organic Dairy Farm, Gazaria. Reserve your litres from today's fresh batch in under a minute.",
+          "Natural Whole Milk from Anwar Organic Dairy Farm, Gazaria. Reserve your litres from today's fresh batch in under a minute.",
       },
-      { property: "og:title", content: "Anwar Organic | Fresh Whole Milk" },
+      { property: "og:title", content: "Anwar Organic | Natural Whole Milk" },
       {
         property: "og:description",
         content:
-          "Fresh Whole Milk from Anwar Organic Dairy Farm, Gazaria. An Anwar Group Initiative.",
+          "Natural Whole Milk from Anwar Organic Dairy Farm, Gazaria. An Anwar Group Initiative.",
       },
     ],
   }),
@@ -373,12 +373,12 @@ const trustCards = [
   {
     icon: Tractor,
     title: "From Our Farm",
-    copy: "Fresh Whole Milk produced at Anwar Organic Dairy Farm, Gazaria.",
+    copy: "Natural Whole Milk produced at Anwar Organic Dairy Farm, Gazaria.",
   },
   {
     icon: Milk,
-    title: "Fresh Whole Milk",
-    copy: "Fresh whole milk collected from our dairy farm while maintaining natural freshness and quality.",
+    title: "Natural Whole Milk",
+    copy: "Natural whole milk collected from our dairy farm while maintaining natural freshness and quality.",
   },
   {
     icon: HeartPulse,
@@ -453,7 +453,7 @@ function FarmShowcase() {
         <SectionHeading
           eyebrow="Our farm"
           title="Inside Anwar Organic Dairy Farm"
-          lead="Located in Gazaria, Anwar Organic Dairy Farm represents our commitment towards responsible farming, careful milk handling and delivering fresh whole milk to families."
+          lead="Located in Gazaria, Anwar Organic Dairy Farm represents our commitment towards responsible farming, careful milk handling and delivering natural whole milk to families."
         />
         <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-lg">
           <img
@@ -505,7 +505,7 @@ function Stat({
   );
 }
 
-const heroTags = ["Fresh Daily Batch", "Fresh Whole Milk", "Unpasteurized"];
+const heroTags = ["Fresh Daily Batch", "Natural Whole Milk", "Unpasteurized"];
 
 function Landing() {
   const { auth } = Route.useRouteContext();
@@ -543,7 +543,7 @@ function Landing() {
               </span>
             </h1>
             <p className="mt-5 max-w-xl text-lg short:mt-3 short:text-base leading-relaxed text-muted-foreground">
-              Fresh Whole Milk from{" "}
+              Natural Whole Milk from{" "}
               <strong className="font-semibold">Anwar Organic Dairy Farm, Gazaria</strong> — where
               responsible cow care, quality nutrition and careful farm practices come together.
             </p>
@@ -624,7 +624,7 @@ function Landing() {
       <section className="bg-gradient-to-br from-primary to-primary-deep text-primary-foreground">
         <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-6 gap-y-8 px-5 py-12 text-center sm:gap-10 sm:py-16 lg:grid-cols-4">
           <Stat value="Gazaria" label="Anwar Organic Dairy Farm" />
-          <Stat value={100} suffix="%" label="Fresh Whole Milk" />
+          <Stat value={100} suffix="%" label="Natural Whole Milk" />
           <Stat value="Daily" label="Fresh Batch" />
           <Stat value="Every Drop" label="Handled With Care" />
         </div>
@@ -655,7 +655,7 @@ function SiteFooter() {
         </p>
 
         <div className="mt-3 max-w-xl space-y-3 text-sm leading-relaxed text-muted-foreground">
-          <p>Fresh Whole Milk from Anwar Organic Dairy Farm, Gazaria.</p>
+          <p>Natural Whole Milk from Anwar Organic Dairy Farm, Gazaria.</p>
           <p>
             Anwar Organic offers fresh unpasteurized whole milk that provides protein, calcium and
             other essential nutrients and is chilled to 4°C. As it is unpasteurized, please

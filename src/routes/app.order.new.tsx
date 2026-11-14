@@ -18,6 +18,19 @@ import type { PaymentMethod } from "@/lib/types";
  */
 const paymentMethods: PaymentMethod[] = ["Cash"];
 
+/**
+ * The order employees see their pickup points in, matched on the point's name: Baitul Hossain
+ * Building (AGI) first -- it is the one ticked by default -- then People's Insurance, then City
+ * Bank. Any other point follows in the batch's own order. City Bank's address mentions Baitul
+ * Hossain Building too, which is why this reads the name and not the address.
+ */
+const pickupPointOrder = [/baitul\s+hossain/i, /people.?s\s+insurance/i, /city\s+bank/i];
+
+function pickupPointRank(name: string): number {
+  const rank = pickupPointOrder.findIndex((re) => re.test(name));
+  return rank === -1 ? pickupPointOrder.length : rank;
+}
+
 export const Route = createFileRoute("/app/order/new")({
   head: () => ({
     meta: [
@@ -36,7 +49,8 @@ function NewOrderPage() {
     useAppData();
   const navigate = useNavigate();
   const [litres, setLitres] = useState(activeBatch?.minOrder ?? 0.5);
-  const [point, setPoint] = useState<string>(activeBatch?.deliveryPoints[0] ?? "");
+  // Empty until the employee picks one; until then the first point in pickup order is chosen.
+  const [pickedPoint, setPoint] = useState<string>("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Cash");
 
   if (!activeBatch || activeBatch.status !== "Active") {
@@ -54,6 +68,15 @@ function NewOrderPage() {
   const remaining = remainingLitres(activeBatch.batchNo);
   const cap = Math.min(activeBatch.maxOrder, activeBatch.employeeCap, remaining);
   const left = countdown(activeBatch.bookingCutoff);
+
+  const pickupPoints = activeBatch.deliveryPoints
+    .map((id) => deliveryPoints.find((d) => d.id === id))
+    .filter((dp): dp is NonNullable<typeof dp> => Boolean(dp))
+    .map((dp, index) => ({ dp, index }))
+    .sort((a, b) => pickupPointRank(a.dp.name) - pickupPointRank(b.dp.name) || a.index - b.index)
+    .map(({ dp }) => dp);
+  const point =
+    pickupPoints.find((dp) => dp.id === pickedPoint)?.id ?? pickupPoints[0]?.id ?? "";
 
   const submit = async () => {
     if (!left) {
@@ -134,9 +157,8 @@ function NewOrderPage() {
         <section className="rounded-xl border border-border bg-card p-6">
           <h2 className="font-semibold">Where will you collect it?</h2>
           <div className="mt-4 grid gap-3">
-            {activeBatch.deliveryPoints.map((id) => {
-              const dp = deliveryPoints.find((d) => d.id === id);
-              if (!dp) return null;
+            {pickupPoints.map((dp) => {
+              const id = dp.id;
               return (
                 <label
                   key={id}
