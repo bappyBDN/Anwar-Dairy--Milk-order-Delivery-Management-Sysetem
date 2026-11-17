@@ -14,8 +14,21 @@ import { getDb } from "../db/client.server";
 import { sha256 } from "./crypto.server";
 import { clientIp, startSession } from "./session.server";
 import { MAX_ATTEMPTS } from "../mail/rate.server";
+import { isEmployeePickupPoint } from "@/lib/guest-order.schemas";
 
 type Row = Record<string, string | number | boolean | Date | null>;
+
+/**
+ * The collection point a booking email names: the active Baitul Hossain Building point, the only
+ * one employees may book for (isEmployeePickupPoint). Guests' other points never appear here.
+ */
+export async function employeeCollectionPoint(sql: Sql | Tx): Promise<string> {
+  const points = await sql<Row[]>`select name from delivery_points where active order by seq`;
+  const names = points
+    .map((p) => p["name"] as string)
+    .filter((name) => isEmployeePickupPoint(name));
+  return names.join(", ") || "To be confirmed";
+}
 
 interface BatchForMail {
   batch_no: string;
@@ -47,15 +60,9 @@ export async function recordPublication(
   if (!batch) return null;
   const toEveryone = batch.audience !== "selected";
 
-  // Where the milk is collected, as named on the batch. Listed in the email so nobody has to open
-  // the app to find out where to go.
-  const points = await tx<Row[]>`
-    select p.name
-    from batch_delivery_points bdp
-    join delivery_points p on p.id = bdp.delivery_point_id
-    where bdp.batch_no = ${batchNo}
-    order by bdp.position, p.name`;
-  const collectionPoint = points.map((p) => p["name"] as string).join(", ") || "To be confirmed";
+  // Where the milk is collected. Listed in the email so nobody has to open the app to find out
+  // where to go. Employees collect only at Baitul Hossain Building.
+  const collectionPoint = await employeeCollectionPoint(tx);
 
   // The Employee Database is the mailing list. Active only -- switching someone off is exactly
   // how a System Admin stops the batch mail reaching them -- and never anyone deleted.

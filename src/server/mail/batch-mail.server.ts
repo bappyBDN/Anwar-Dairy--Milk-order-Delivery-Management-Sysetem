@@ -7,6 +7,7 @@ import type { Sql } from "../db/client.server";
 import { getDb } from "../db/client.server";
 import { randomToken, sha256 } from "../auth/crypto.server";
 import { appUrl } from "../auth/session.server";
+import { employeeCollectionPoint } from "../auth/booking-links.server";
 import {
   escapeHtml,
   layout,
@@ -218,7 +219,9 @@ export async function sendQueuedEmail(emailId: string): Promise<SendOutcome> {
         to: address,
         name: (row["employee_name"] as string) || "Colleague",
         batch,
-        collectionPoint: (row["collection_points"] as string) || "To be confirmed",
+        // Read now rather than from the publication, so a batch published while every point
+        // was listed still names only Baitul Hossain Building.
+        collectionPoint: await employeeCollectionPoint(sql),
         link: `${appUrl()}/book?token=${token}`,
         draft: row["mail_subject"]
           ? { subject: row["mail_subject"] as string, body: (row["mail_body"] as string) ?? "" }
