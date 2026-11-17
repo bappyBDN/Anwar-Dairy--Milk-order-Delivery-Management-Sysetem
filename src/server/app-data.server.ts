@@ -13,6 +13,7 @@ import { enqueuePublication, mailLatecomersInBackground } from "./mail/mail-queu
 import { escapeHtml, layout, sendMail } from "./auth/mail.server";
 import { AppError } from "@/lib/app-error";
 import { startOfDay } from "@/lib/dates";
+import { isEmployeePickupPoint } from "@/lib/guest-order.schemas";
 import { isRoleValue, ROLE_LABEL } from "@/lib/auth-constants";
 import { canManageAccount, hasPermission } from "@/lib/permissions";
 import type {
@@ -756,10 +757,13 @@ export async function confirmOrder(input: ConfirmOrderInput) {
       throw new AppError(`Order between ${minAllowed} and ${maxAllowed} L.`);
     }
 
+    // Employees collect only at Baitul Hossain Building (AGI).
     const [point] = await tx<Row[]>`
-      select 1 from batch_delivery_points
-      where batch_no = ${input.batchNo} and delivery_point_id = ${input.deliveryPointId}`;
-    if (!point) throw new AppError("Choose one of this batch's delivery points.");
+      select name from delivery_points
+      where id = ${input.deliveryPointId} and active`;
+    if (!point || !isEmployeePickupPoint(point.name as string)) {
+      throw new AppError("Employee orders are collected at Baitul Hossain Building.");
+    }
 
     const [{ booked }] = (await tx<Row[]>`
       select coalesce(sum(litres), 0)::float8 as booked from orders

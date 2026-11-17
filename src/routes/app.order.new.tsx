@@ -6,6 +6,7 @@ import { PageHeader, EmptyState } from "@/components/page-header";
 import { Button } from "@/components/ui/button";
 import { useAppData } from "@/context/app-data";
 import { countdown, taka } from "@/lib/format";
+import { isEmployeePickupPoint } from "@/lib/guest-order.schemas";
 import type { PaymentMethod } from "@/lib/types";
 
 /**
@@ -17,19 +18,6 @@ import type { PaymentMethod } from "@/lib/types";
  * committing to, which is now the one thing.
  */
 const paymentMethods: PaymentMethod[] = ["Cash"];
-
-/**
- * The order employees see their pickup points in, matched on the point's name: Baitul Hossain
- * Building (AGI) first -- it is the one ticked by default -- then People's Insurance, then City
- * Bank. Any other point follows in the batch's own order. City Bank's address mentions Baitul
- * Hossain Building too, which is why this reads the name and not the address.
- */
-const pickupPointOrder = [/baitul\s+hossain/i, /people.?s\s+insurance/i, /city\s+bank/i];
-
-function pickupPointRank(name: string): number {
-  const rank = pickupPointOrder.findIndex((re) => re.test(name));
-  return rank === -1 ? pickupPointOrder.length : rank;
-}
 
 export const Route = createFileRoute("/app/order/new")({
   head: () => ({
@@ -69,12 +57,8 @@ function NewOrderPage() {
   const cap = Math.min(activeBatch.maxOrder, activeBatch.employeeCap, remaining);
   const left = countdown(activeBatch.bookingCutoff);
 
-  const pickupPoints = activeBatch.deliveryPoints
-    .map((id) => deliveryPoints.find((d) => d.id === id))
-    .filter((dp): dp is NonNullable<typeof dp> => Boolean(dp))
-    .map((dp, index) => ({ dp, index }))
-    .sort((a, b) => pickupPointRank(a.dp.name) - pickupPointRank(b.dp.name) || a.index - b.index)
-    .map(({ dp }) => dp);
+  // Employees collect only at Baitul Hossain Building (AGI); guests see every active point.
+  const pickupPoints = deliveryPoints.filter((dp) => dp.active && isEmployeePickupPoint(dp.name));
   const point =
     pickupPoints.find((dp) => dp.id === pickedPoint)?.id ?? pickupPoints[0]?.id ?? "";
 

@@ -40,6 +40,25 @@ export function pickupPointNeedsFloor(pointName: string | undefined): boolean {
   return /baitul\s+hossain/i.test(pointName ?? "");
 }
 
+/**
+ * The only pickup point employees book for: Baitul Hossain Building (AGI). Matched on the name,
+ * not the address -- City Bank's address mentions Baitul Hossain Building too.
+ */
+export function isEmployeePickupPoint(pointName: string | undefined): boolean {
+  return /baitul\s+hossain/i.test(pointName ?? "");
+}
+
+/**
+ * The order guests see pickup points in: Baitul Hossain Building first, then People's Insurance,
+ * then City Bank, then any other point by name.
+ */
+const PICKUP_POINT_ORDER = [/baitul\s+hossain/i, /people.?s\s+insurance/i, /city\s+bank/i];
+
+export function pickupPointRank(pointName: string): number {
+  const rank = PICKUP_POINT_ORDER.findIndex((re) => re.test(pointName));
+  return rank === -1 ? PICKUP_POINT_ORDER.length : rank;
+}
+
 export const guestOrderInput = z.object({
   batchNo: z.string().trim().min(1).max(60),
   name: z.string().trim().min(2, "Enter your full name.").max(120, "Keep the name shorter."),

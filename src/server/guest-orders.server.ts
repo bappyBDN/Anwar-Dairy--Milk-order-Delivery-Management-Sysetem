@@ -14,6 +14,7 @@ import { AppError } from "@/lib/app-error";
 import {
   guestOrderInput,
   pickupPointNeedsFloor,
+  pickupPointRank,
   type GuestBookingInfo,
   type GuestOrderInput,
   type GuestOrderResult,
@@ -50,12 +51,15 @@ export async function getGuestBookingInfo(): Promise<GuestBookingInfo | null> {
     limit 1`;
   if (!b) return null;
 
-  const points = await sql<Row[]>`
-    select p.id, p.name, p.address
-    from batch_delivery_points bdp
-    join delivery_points p on p.id = bdp.delivery_point_id
-    where bdp.batch_no = ${b["batch_no"] as string}
-    order by bdp.position, p.name`;
+  // Guests may collect at any active pickup point, not only the batch's own list.
+  const points = (
+    await sql<Row[]>`
+      select p.id, p.name, p.address from delivery_points p
+      where p.active
+      order by p.name`
+  ).sort(
+    (a, z) => pickupPointRank(a["name"] as string) - pickupPointRank(z["name"] as string),
+  );
 
   return {
     batchNo: b["batch_no"] as string,
@@ -121,10 +125,9 @@ export async function placeGuestOrder(raw: GuestOrderInput): Promise<GuestOrderR
     }
 
     const [point] = await tx<Row[]>`
-      select p.name from batch_delivery_points bdp
-      join delivery_points p on p.id = bdp.delivery_point_id
-      where bdp.batch_no = ${input.batchNo} and bdp.delivery_point_id = ${input.deliveryPointId}`;
-    if (!point) throw new AppError("Choose one of this batch's pickup points.");
+      select p.name from delivery_points p
+      where p.id = ${input.deliveryPointId} and p.active`;
+    if (!point) throw new AppError("Choose one of the listed pickup points.");
     const needsFloor = pickupPointNeedsFloor(point["name"] as string);
     if (needsFloor && !input.floor) throw new AppError("Choose your floor.");
     const floor = needsFloor ? (input.floor ?? null) : null;
