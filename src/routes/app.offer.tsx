@@ -7,6 +7,7 @@ import { BatchStatusBadge } from "@/components/status-badge";
 import { Button } from "@/components/ui/button";
 import { useAppData } from "@/context/app-data";
 import { countdown, dateShort, taka } from "@/lib/format";
+import { isEmployeePickupPoint } from "@/lib/guest-order.schemas";
 
 export const Route = createFileRoute("/app/offer")({
   head: () => ({
@@ -122,21 +123,23 @@ function OfferPage() {
           <p className="mt-1 text-xs text-muted-foreground">Where to pick your milk up.</p>
 
           <ul className="mt-4 space-y-2.5 text-sm">
-            {activeBatch.deliveryPoints.map((id) => {
-              const dp = deliveryPoints.find((d) => d.id === id);
-              if (!dp) return null;
-              return (
-                <li key={id} className="rounded-lg border border-border bg-card p-3 shadow-sm">
-                  <p className="font-semibold">{dp.name}</p>
-                  <p className="mt-0.5 text-muted-foreground">{dp.address}</p>
-                  {dp.coordinatorName ? (
-                    <p className="mt-1.5 text-xs text-muted-foreground">
-                      Ask for {dp.coordinatorName}
-                    </p>
-                  ) : null}
-                </li>
-              );
-            })}
+            {/* Employees collect only at Baitul Hossain Building, as on Book milk. */}
+            {deliveryPoints
+              .filter((dp) => dp.active && isEmployeePickupPoint(dp.name))
+              .map((dp) => {
+                const id = dp.id;
+                return (
+                  <li key={id} className="rounded-lg border border-border bg-card p-3 shadow-sm">
+                    <p className="font-semibold">{dp.name}</p>
+                    <p className="mt-0.5 text-muted-foreground">{dp.address}</p>
+                    {dp.coordinatorName ? (
+                      <p className="mt-1.5 text-xs text-muted-foreground">
+                        Ask for {dp.coordinatorName}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
           </ul>
 
           {activeBatch.note ? (
