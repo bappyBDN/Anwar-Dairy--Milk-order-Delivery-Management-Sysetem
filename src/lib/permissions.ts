@@ -21,7 +21,8 @@ export type Permission =
   | "staff.manage"
   | "employee_id.change"
   | "batches.delete"
-  | "orders.delete";
+  | "orders.delete"
+  | "production_head.manage";
 
 const SYSTEM_ADMIN: Permission[] = [
   "batches.manage",
@@ -51,6 +52,9 @@ const GRANTS: Record<RoleValue, readonly Permission[]> = {
     "delivery_points.manage",
   ],
   system_admin: SYSTEM_ADMIN,
+  // Production Head owns the production revenue & expense ledger. Super Admin can see and edit it
+  // too (below), but no other role can.
+  production_head: ["production_head.manage"],
   // Super Admin can do everything a System Admin can, and owns the staff lifecycle and the
   // Accounts console.
   // Changing an Employee ID is the Super Admin's alone. It is the key the whole record hangs
@@ -68,6 +72,7 @@ const GRANTS: Record<RoleValue, readonly Permission[]> = {
     "employee_id.change",
     "batches.delete",
     "orders.delete",
+    "production_head.manage",
   ],
 };
 
@@ -80,6 +85,7 @@ const RANK: Record<RoleValue, number> = {
   employee: 0,
   factory_operator: 1,
   head_office_coordinator: 1,
+  production_head: 1,
   system_admin: 2,
   super_admin: 3,
 };

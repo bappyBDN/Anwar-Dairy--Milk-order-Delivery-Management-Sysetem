@@ -196,6 +196,14 @@ export const DEMO_ACCOUNTS: Array<{
     roles: ["employee", "factory_operator"],
   },
   {
+    id: "EMP-1007",
+    name: "Rahim Uddin",
+    email: "rahim.uddin@anwargroup.net",
+    department: "Production",
+    site: "Savar Factory",
+    roles: ["employee", "production_head"],
+  },
+  {
     id: "EMP-1006",
     name: "Ayesha Siddika",
     email: "ayesha.siddika@anwargroup.net",

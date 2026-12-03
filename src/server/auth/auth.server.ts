@@ -203,7 +203,7 @@ export async function signIn(input: SignInInput): Promise<AuthResult<{ profile: 
 
   const held = await activeRoles(sql, emp.id);
   // This is the one sign-in for everybody who works inside the app: employees, and the operators,
-  // coordinators and System Admins who are invited. Only the Super Admin has a separate door, so
+  // coordinators, production heads and System Admins who are invited. Only the Super Admin has a separate door, so
   // their credentials are never accepted here. The password has already been checked by this
   // point, so naming the right door gives nothing away.
   if (held.includes("super_admin")) {
@@ -283,7 +283,7 @@ export async function staffSignIn(
     return fail(STAFF_GENERIC);
   }
 
-  // Everyone else -- operators, coordinators, System Admins -- uses the main sign-in.
+  // Everyone else -- operators, coordinators, production heads, System Admins -- uses the main sign-in.
   if (!roles.includes("super_admin")) {
     await logAttempt(sql, email, "wrong_portal", "staff");
     return fail("Please sign in from the main Sign In page.");

@@ -1,5 +1,10 @@
 export type Role =
-  "Employee" | "Factory Operator" | "Head Office Coordinator" | "System Admin" | "Super Admin";
+  | "Employee"
+  | "Factory Operator"
+  | "Head Office Coordinator"
+  | "System Admin"
+  | "Production Head"
+  | "Super Admin";
 
 /**
  * Department and location are open text, not fixed lists.

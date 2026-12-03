@@ -20,11 +20,28 @@ const shortcutsByRole: Record<Role, Array<{ to: string; title: string; body: str
     { to: "/app/collections", title: "Collections", body: "Record payments and dues." },
     { to: "/app/reports", title: "Reports", body: "Daily reconciliation and trends." },
   ],
+  "Production Head": [
+    {
+      to: "/app/production-head",
+      title: "Production overview",
+      body: "Revenue and expense for Anwar Organic.",
+    },
+    {
+      to: "/app/production-head/revenue",
+      title: "Revenue & collections",
+      body: "Category-wise revenue by product and channel.",
+    },
+    {
+      to: "/app/production-head/expenses",
+      title: "Expenses",
+      body: "Category-wise expense for Anwar Organic.",
+    },
+  ],
   "Super Admin": [
     {
       to: "/app/admin/team",
       title: "Team & invitations",
-      body: "Invite operators, coordinators and System Admins.",
+      body: "Invite operators, coordinators, production heads and System Admins.",
     },
     {
       to: "/app/admin/accounts",
@@ -45,6 +62,11 @@ const shortcutsByRole: Record<Role, Array<{ to: string; title: string; body: str
       to: "/app/orders",
       title: "Head Office Coordinator",
       body: "Orders, coupons and collections.",
+    },
+    {
+      to: "/app/production-head",
+      title: "Production Head",
+      body: "Revenue and expense for Anwar Organic.",
     },
     { to: "/app/reports", title: "Reports", body: "Production, sales and collections trends." },
   ],

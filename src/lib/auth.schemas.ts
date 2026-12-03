@@ -3,7 +3,12 @@
 // server function itself so it can answer per field; these only bound the shape.
 import { z } from "zod";
 
-const invitableRole = z.enum(["factory_operator", "head_office_coordinator", "system_admin"]);
+const invitableRole = z.enum([
+  "factory_operator",
+  "head_office_coordinator",
+  "system_admin",
+  "production_head",
+]);
 const shortText = z.string().max(200);
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Enter a valid date.");
 const token = z.string().min(10).max(200);
@@ -27,6 +32,7 @@ export const switchRoleInput = z.object({
     "factory_operator",
     "head_office_coordinator",
     "system_admin",
+    "production_head",
     "super_admin",
   ]),
 });

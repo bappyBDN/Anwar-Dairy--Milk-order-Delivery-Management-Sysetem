@@ -28,6 +28,7 @@ import { Route as AppMyOrdersRouteImport } from './routes/app.my-orders'
 import { Route as AppNotificationsRouteImport } from './routes/app.notifications'
 import { Route as AppOfferRouteImport } from './routes/app.offer'
 import { Route as AppOrdersRouteImport } from './routes/app.orders'
+import { Route as AppProductionHeadRouteImport } from './routes/app.production-head'
 import { Route as AppProfileRouteImport } from './routes/app.profile'
 import { Route as AppReportsRouteImport } from './routes/app.reports'
 import { Route as AppSecurityRouteImport } from './routes/app.security'
@@ -48,6 +49,24 @@ import { Route as AppOperatorNewBatchRouteImport } from './routes/app.operator.n
 import { Route as AppOperatorPublishRouteImport } from './routes/app.operator.publish'
 import { Route as AppOperatorPublishRecordsRouteImport } from './routes/app.operator.publish-records'
 import { Route as AppOrderNewRouteImport } from './routes/app.order.new'
+import { Route as AppProductionHeadIndexRouteImport } from './routes/app.production-head.index'
+import { Route as AppProductionHeadAuditRouteImport } from './routes/app.production-head.audit'
+import { Route as AppProductionHeadBooksRouteImport } from './routes/app.production-head.books'
+import { Route as AppProductionHeadCostingRouteImport } from './routes/app.production-head.costing'
+import { Route as AppProductionHeadEntryRouteImport } from './routes/app.production-head.entry'
+import { Route as AppProductionHeadExpensesRouteImport } from './routes/app.production-head.expenses'
+import { Route as AppProductionHeadForecastRouteImport } from './routes/app.production-head.forecast'
+import { Route as AppProductionHeadFundRouteImport } from './routes/app.production-head.fund'
+import { Route as AppProductionHeadLandRouteImport } from './routes/app.production-head.land'
+import { Route as AppProductionHeadLivestockRouteImport } from './routes/app.production-head.livestock'
+import { Route as AppProductionHeadPnlRouteImport } from './routes/app.production-head.pnl'
+import { Route as AppProductionHeadProductionRouteImport } from './routes/app.production-head.production'
+import { Route as AppProductionHeadProductsRouteImport } from './routes/app.production-head.products'
+import { Route as AppProductionHeadReceiptsRouteImport } from './routes/app.production-head.receipts'
+import { Route as AppProductionHeadRevenueRouteImport } from './routes/app.production-head.revenue'
+import { Route as AppProductionHeadSalesRouteImport } from './routes/app.production-head.sales'
+import { Route as AppProductionHeadSettingsRouteImport } from './routes/app.production-head.settings'
+import { Route as AppProductionHeadSilageRouteImport } from './routes/app.production-head.silage'
 import { Route as AppOrderConfirmationOrderIdRouteImport } from './routes/app.order.confirmation.$orderId'
 
 const IndexRoute = IndexRouteImport.update({
@@ -143,6 +162,11 @@ const AppOfferRoute = AppOfferRouteImport.update({
 const AppOrdersRoute = AppOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProductionHeadRoute = AppProductionHeadRouteImport.update({
+  id: '/production-head',
+  path: '/production-head',
   getParentRoute: () => AppRoute,
 } as any)
 const AppProfileRoute = AppProfileRouteImport.update({
@@ -246,6 +270,105 @@ const AppOrderNewRoute = AppOrderNewRouteImport.update({
   path: '/order/new',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProductionHeadIndexRoute = AppProductionHeadIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
+const AppProductionHeadAuditRoute = AppProductionHeadAuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
+const AppProductionHeadBooksRoute = AppProductionHeadBooksRouteImport.update({
+  id: '/books',
+  path: '/books',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
+const AppProductionHeadCostingRoute =
+  AppProductionHeadCostingRouteImport.update({
+    id: '/costing',
+    path: '/costing',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadEntryRoute = AppProductionHeadEntryRouteImport.update({
+  id: '/entry',
+  path: '/entry',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
+const AppProductionHeadExpensesRoute =
+  AppProductionHeadExpensesRouteImport.update({
+    id: '/expenses',
+    path: '/expenses',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadForecastRoute =
+  AppProductionHeadForecastRouteImport.update({
+    id: '/forecast',
+    path: '/forecast',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadFundRoute = AppProductionHeadFundRouteImport.update({
+  id: '/fund',
+  path: '/fund',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
+const AppProductionHeadLandRoute = AppProductionHeadLandRouteImport.update({
+  id: '/land',
+  path: '/land',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
+const AppProductionHeadLivestockRoute =
+  AppProductionHeadLivestockRouteImport.update({
+    id: '/livestock',
+    path: '/livestock',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadPnlRoute = AppProductionHeadPnlRouteImport.update({
+  id: '/pnl',
+  path: '/pnl',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
+const AppProductionHeadProductionRoute =
+  AppProductionHeadProductionRouteImport.update({
+    id: '/production',
+    path: '/production',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadProductsRoute =
+  AppProductionHeadProductsRouteImport.update({
+    id: '/products',
+    path: '/products',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadReceiptsRoute =
+  AppProductionHeadReceiptsRouteImport.update({
+    id: '/receipts',
+    path: '/receipts',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadRevenueRoute =
+  AppProductionHeadRevenueRouteImport.update({
+    id: '/revenue',
+    path: '/revenue',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadSalesRoute = AppProductionHeadSalesRouteImport.update({
+  id: '/sales',
+  path: '/sales',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
+const AppProductionHeadSettingsRoute =
+  AppProductionHeadSettingsRouteImport.update({
+    id: '/settings',
+    path: '/settings',
+    getParentRoute: () => AppProductionHeadRoute,
+  } as any)
+const AppProductionHeadSilageRoute = AppProductionHeadSilageRouteImport.update({
+  id: '/silage',
+  path: '/silage',
+  getParentRoute: () => AppProductionHeadRoute,
+} as any)
 const AppOrderConfirmationOrderIdRoute =
   AppOrderConfirmationOrderIdRouteImport.update({
     id: '/order/confirmation/$orderId',
@@ -272,6 +395,7 @@ export interface FileRoutesByFullPath {
   '/app/notifications': typeof AppNotificationsRoute
   '/app/offer': typeof AppOfferRoute
   '/app/orders': typeof AppOrdersRoute
+  '/app/production-head': typeof AppProductionHeadRouteWithChildren
   '/app/profile': typeof AppProfileRoute
   '/app/reports': typeof AppReportsRoute
   '/app/security': typeof AppSecurityRoute
@@ -292,7 +416,25 @@ export interface FileRoutesByFullPath {
   '/app/operator/publish': typeof AppOperatorPublishRoute
   '/app/operator/publish-records': typeof AppOperatorPublishRecordsRoute
   '/app/order/new': typeof AppOrderNewRoute
+  '/app/production-head/audit': typeof AppProductionHeadAuditRoute
+  '/app/production-head/books': typeof AppProductionHeadBooksRoute
+  '/app/production-head/costing': typeof AppProductionHeadCostingRoute
+  '/app/production-head/entry': typeof AppProductionHeadEntryRoute
+  '/app/production-head/expenses': typeof AppProductionHeadExpensesRoute
+  '/app/production-head/forecast': typeof AppProductionHeadForecastRoute
+  '/app/production-head/fund': typeof AppProductionHeadFundRoute
+  '/app/production-head/land': typeof AppProductionHeadLandRoute
+  '/app/production-head/livestock': typeof AppProductionHeadLivestockRoute
+  '/app/production-head/pnl': typeof AppProductionHeadPnlRoute
+  '/app/production-head/production': typeof AppProductionHeadProductionRoute
+  '/app/production-head/products': typeof AppProductionHeadProductsRoute
+  '/app/production-head/receipts': typeof AppProductionHeadReceiptsRoute
+  '/app/production-head/revenue': typeof AppProductionHeadRevenueRoute
+  '/app/production-head/sales': typeof AppProductionHeadSalesRoute
+  '/app/production-head/settings': typeof AppProductionHeadSettingsRoute
+  '/app/production-head/silage': typeof AppProductionHeadSilageRoute
   '/app/operator/': typeof AppOperatorIndexRoute
+  '/app/production-head/': typeof AppProductionHeadIndexRoute
   '/app/order/confirmation/$orderId': typeof AppOrderConfirmationOrderIdRoute
 }
 export interface FileRoutesByTo {
@@ -333,7 +475,25 @@ export interface FileRoutesByTo {
   '/app/operator/publish': typeof AppOperatorPublishRoute
   '/app/operator/publish-records': typeof AppOperatorPublishRecordsRoute
   '/app/order/new': typeof AppOrderNewRoute
+  '/app/production-head/audit': typeof AppProductionHeadAuditRoute
+  '/app/production-head/books': typeof AppProductionHeadBooksRoute
+  '/app/production-head/costing': typeof AppProductionHeadCostingRoute
+  '/app/production-head/entry': typeof AppProductionHeadEntryRoute
+  '/app/production-head/expenses': typeof AppProductionHeadExpensesRoute
+  '/app/production-head/forecast': typeof AppProductionHeadForecastRoute
+  '/app/production-head/fund': typeof AppProductionHeadFundRoute
+  '/app/production-head/land': typeof AppProductionHeadLandRoute
+  '/app/production-head/livestock': typeof AppProductionHeadLivestockRoute
+  '/app/production-head/pnl': typeof AppProductionHeadPnlRoute
+  '/app/production-head/production': typeof AppProductionHeadProductionRoute
+  '/app/production-head/products': typeof AppProductionHeadProductsRoute
+  '/app/production-head/receipts': typeof AppProductionHeadReceiptsRoute
+  '/app/production-head/revenue': typeof AppProductionHeadRevenueRoute
+  '/app/production-head/sales': typeof AppProductionHeadSalesRoute
+  '/app/production-head/settings': typeof AppProductionHeadSettingsRoute
+  '/app/production-head/silage': typeof AppProductionHeadSilageRoute
   '/app/operator': typeof AppOperatorIndexRoute
+  '/app/production-head': typeof AppProductionHeadIndexRoute
   '/app/order/confirmation/$orderId': typeof AppOrderConfirmationOrderIdRoute
 }
 export interface FileRoutesById {
@@ -356,6 +516,7 @@ export interface FileRoutesById {
   '/app/notifications': typeof AppNotificationsRoute
   '/app/offer': typeof AppOfferRoute
   '/app/orders': typeof AppOrdersRoute
+  '/app/production-head': typeof AppProductionHeadRouteWithChildren
   '/app/profile': typeof AppProfileRoute
   '/app/reports': typeof AppReportsRoute
   '/app/security': typeof AppSecurityRoute
@@ -376,7 +537,25 @@ export interface FileRoutesById {
   '/app/operator/publish': typeof AppOperatorPublishRoute
   '/app/operator/publish-records': typeof AppOperatorPublishRecordsRoute
   '/app/order/new': typeof AppOrderNewRoute
+  '/app/production-head/audit': typeof AppProductionHeadAuditRoute
+  '/app/production-head/books': typeof AppProductionHeadBooksRoute
+  '/app/production-head/costing': typeof AppProductionHeadCostingRoute
+  '/app/production-head/entry': typeof AppProductionHeadEntryRoute
+  '/app/production-head/expenses': typeof AppProductionHeadExpensesRoute
+  '/app/production-head/forecast': typeof AppProductionHeadForecastRoute
+  '/app/production-head/fund': typeof AppProductionHeadFundRoute
+  '/app/production-head/land': typeof AppProductionHeadLandRoute
+  '/app/production-head/livestock': typeof AppProductionHeadLivestockRoute
+  '/app/production-head/pnl': typeof AppProductionHeadPnlRoute
+  '/app/production-head/production': typeof AppProductionHeadProductionRoute
+  '/app/production-head/products': typeof AppProductionHeadProductsRoute
+  '/app/production-head/receipts': typeof AppProductionHeadReceiptsRoute
+  '/app/production-head/revenue': typeof AppProductionHeadRevenueRoute
+  '/app/production-head/sales': typeof AppProductionHeadSalesRoute
+  '/app/production-head/settings': typeof AppProductionHeadSettingsRoute
+  '/app/production-head/silage': typeof AppProductionHeadSilageRoute
   '/app/operator/': typeof AppOperatorIndexRoute
+  '/app/production-head/': typeof AppProductionHeadIndexRoute
   '/app/order/confirmation/$orderId': typeof AppOrderConfirmationOrderIdRoute
 }
 export interface FileRouteTypes {
@@ -400,6 +579,7 @@ export interface FileRouteTypes {
     | '/app/notifications'
     | '/app/offer'
     | '/app/orders'
+    | '/app/production-head'
     | '/app/profile'
     | '/app/reports'
     | '/app/security'
@@ -420,7 +600,25 @@ export interface FileRouteTypes {
     | '/app/operator/publish'
     | '/app/operator/publish-records'
     | '/app/order/new'
+    | '/app/production-head/audit'
+    | '/app/production-head/books'
+    | '/app/production-head/costing'
+    | '/app/production-head/entry'
+    | '/app/production-head/expenses'
+    | '/app/production-head/forecast'
+    | '/app/production-head/fund'
+    | '/app/production-head/land'
+    | '/app/production-head/livestock'
+    | '/app/production-head/pnl'
+    | '/app/production-head/production'
+    | '/app/production-head/products'
+    | '/app/production-head/receipts'
+    | '/app/production-head/revenue'
+    | '/app/production-head/sales'
+    | '/app/production-head/settings'
+    | '/app/production-head/silage'
     | '/app/operator/'
+    | '/app/production-head/'
     | '/app/order/confirmation/$orderId'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -461,7 +659,25 @@ export interface FileRouteTypes {
     | '/app/operator/publish'
     | '/app/operator/publish-records'
     | '/app/order/new'
+    | '/app/production-head/audit'
+    | '/app/production-head/books'
+    | '/app/production-head/costing'
+    | '/app/production-head/entry'
+    | '/app/production-head/expenses'
+    | '/app/production-head/forecast'
+    | '/app/production-head/fund'
+    | '/app/production-head/land'
+    | '/app/production-head/livestock'
+    | '/app/production-head/pnl'
+    | '/app/production-head/production'
+    | '/app/production-head/products'
+    | '/app/production-head/receipts'
+    | '/app/production-head/revenue'
+    | '/app/production-head/sales'
+    | '/app/production-head/settings'
+    | '/app/production-head/silage'
     | '/app/operator'
+    | '/app/production-head'
     | '/app/order/confirmation/$orderId'
   id:
     | '__root__'
@@ -483,6 +699,7 @@ export interface FileRouteTypes {
     | '/app/notifications'
     | '/app/offer'
     | '/app/orders'
+    | '/app/production-head'
     | '/app/profile'
     | '/app/reports'
     | '/app/security'
@@ -503,7 +720,25 @@ export interface FileRouteTypes {
     | '/app/operator/publish'
     | '/app/operator/publish-records'
     | '/app/order/new'
+    | '/app/production-head/audit'
+    | '/app/production-head/books'
+    | '/app/production-head/costing'
+    | '/app/production-head/entry'
+    | '/app/production-head/expenses'
+    | '/app/production-head/forecast'
+    | '/app/production-head/fund'
+    | '/app/production-head/land'
+    | '/app/production-head/livestock'
+    | '/app/production-head/pnl'
+    | '/app/production-head/production'
+    | '/app/production-head/products'
+    | '/app/production-head/receipts'
+    | '/app/production-head/revenue'
+    | '/app/production-head/sales'
+    | '/app/production-head/settings'
+    | '/app/production-head/silage'
     | '/app/operator/'
+    | '/app/production-head/'
     | '/app/order/confirmation/$orderId'
   fileRoutesById: FileRoutesById
 }
@@ -659,6 +894,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrdersRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/production-head': {
+      id: '/app/production-head'
+      path: '/production-head'
+      fullPath: '/app/production-head'
+      preLoaderRoute: typeof AppProductionHeadRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/app/profile': {
       id: '/app/profile'
       path: '/profile'
@@ -799,6 +1041,132 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppOrderNewRouteImport
       parentRoute: typeof AppRoute
     }
+    '/app/production-head/': {
+      id: '/app/production-head/'
+      path: '/'
+      fullPath: '/app/production-head/'
+      preLoaderRoute: typeof AppProductionHeadIndexRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/audit': {
+      id: '/app/production-head/audit'
+      path: '/audit'
+      fullPath: '/app/production-head/audit'
+      preLoaderRoute: typeof AppProductionHeadAuditRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/books': {
+      id: '/app/production-head/books'
+      path: '/books'
+      fullPath: '/app/production-head/books'
+      preLoaderRoute: typeof AppProductionHeadBooksRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/costing': {
+      id: '/app/production-head/costing'
+      path: '/costing'
+      fullPath: '/app/production-head/costing'
+      preLoaderRoute: typeof AppProductionHeadCostingRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/entry': {
+      id: '/app/production-head/entry'
+      path: '/entry'
+      fullPath: '/app/production-head/entry'
+      preLoaderRoute: typeof AppProductionHeadEntryRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/expenses': {
+      id: '/app/production-head/expenses'
+      path: '/expenses'
+      fullPath: '/app/production-head/expenses'
+      preLoaderRoute: typeof AppProductionHeadExpensesRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/forecast': {
+      id: '/app/production-head/forecast'
+      path: '/forecast'
+      fullPath: '/app/production-head/forecast'
+      preLoaderRoute: typeof AppProductionHeadForecastRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/fund': {
+      id: '/app/production-head/fund'
+      path: '/fund'
+      fullPath: '/app/production-head/fund'
+      preLoaderRoute: typeof AppProductionHeadFundRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/land': {
+      id: '/app/production-head/land'
+      path: '/land'
+      fullPath: '/app/production-head/land'
+      preLoaderRoute: typeof AppProductionHeadLandRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/livestock': {
+      id: '/app/production-head/livestock'
+      path: '/livestock'
+      fullPath: '/app/production-head/livestock'
+      preLoaderRoute: typeof AppProductionHeadLivestockRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/pnl': {
+      id: '/app/production-head/pnl'
+      path: '/pnl'
+      fullPath: '/app/production-head/pnl'
+      preLoaderRoute: typeof AppProductionHeadPnlRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/production': {
+      id: '/app/production-head/production'
+      path: '/production'
+      fullPath: '/app/production-head/production'
+      preLoaderRoute: typeof AppProductionHeadProductionRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/products': {
+      id: '/app/production-head/products'
+      path: '/products'
+      fullPath: '/app/production-head/products'
+      preLoaderRoute: typeof AppProductionHeadProductsRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/receipts': {
+      id: '/app/production-head/receipts'
+      path: '/receipts'
+      fullPath: '/app/production-head/receipts'
+      preLoaderRoute: typeof AppProductionHeadReceiptsRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/revenue': {
+      id: '/app/production-head/revenue'
+      path: '/revenue'
+      fullPath: '/app/production-head/revenue'
+      preLoaderRoute: typeof AppProductionHeadRevenueRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/sales': {
+      id: '/app/production-head/sales'
+      path: '/sales'
+      fullPath: '/app/production-head/sales'
+      preLoaderRoute: typeof AppProductionHeadSalesRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/settings': {
+      id: '/app/production-head/settings'
+      path: '/settings'
+      fullPath: '/app/production-head/settings'
+      preLoaderRoute: typeof AppProductionHeadSettingsRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
+    '/app/production-head/silage': {
+      id: '/app/production-head/silage'
+      path: '/silage'
+      fullPath: '/app/production-head/silage'
+      preLoaderRoute: typeof AppProductionHeadSilageRouteImport
+      parentRoute: typeof AppProductionHeadRoute
+    }
     '/app/order/confirmation/$orderId': {
       id: '/app/order/confirmation/$orderId'
       path: '/order/confirmation/$orderId'
@@ -809,6 +1177,51 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AppProductionHeadRouteChildren {
+  AppProductionHeadAuditRoute: typeof AppProductionHeadAuditRoute
+  AppProductionHeadBooksRoute: typeof AppProductionHeadBooksRoute
+  AppProductionHeadCostingRoute: typeof AppProductionHeadCostingRoute
+  AppProductionHeadEntryRoute: typeof AppProductionHeadEntryRoute
+  AppProductionHeadExpensesRoute: typeof AppProductionHeadExpensesRoute
+  AppProductionHeadForecastRoute: typeof AppProductionHeadForecastRoute
+  AppProductionHeadFundRoute: typeof AppProductionHeadFundRoute
+  AppProductionHeadLandRoute: typeof AppProductionHeadLandRoute
+  AppProductionHeadLivestockRoute: typeof AppProductionHeadLivestockRoute
+  AppProductionHeadPnlRoute: typeof AppProductionHeadPnlRoute
+  AppProductionHeadProductionRoute: typeof AppProductionHeadProductionRoute
+  AppProductionHeadProductsRoute: typeof AppProductionHeadProductsRoute
+  AppProductionHeadReceiptsRoute: typeof AppProductionHeadReceiptsRoute
+  AppProductionHeadRevenueRoute: typeof AppProductionHeadRevenueRoute
+  AppProductionHeadSalesRoute: typeof AppProductionHeadSalesRoute
+  AppProductionHeadSettingsRoute: typeof AppProductionHeadSettingsRoute
+  AppProductionHeadSilageRoute: typeof AppProductionHeadSilageRoute
+  AppProductionHeadIndexRoute: typeof AppProductionHeadIndexRoute
+}
+
+const AppProductionHeadRouteChildren: AppProductionHeadRouteChildren = {
+  AppProductionHeadAuditRoute: AppProductionHeadAuditRoute,
+  AppProductionHeadBooksRoute: AppProductionHeadBooksRoute,
+  AppProductionHeadCostingRoute: AppProductionHeadCostingRoute,
+  AppProductionHeadEntryRoute: AppProductionHeadEntryRoute,
+  AppProductionHeadExpensesRoute: AppProductionHeadExpensesRoute,
+  AppProductionHeadForecastRoute: AppProductionHeadForecastRoute,
+  AppProductionHeadFundRoute: AppProductionHeadFundRoute,
+  AppProductionHeadLandRoute: AppProductionHeadLandRoute,
+  AppProductionHeadLivestockRoute: AppProductionHeadLivestockRoute,
+  AppProductionHeadPnlRoute: AppProductionHeadPnlRoute,
+  AppProductionHeadProductionRoute: AppProductionHeadProductionRoute,
+  AppProductionHeadProductsRoute: AppProductionHeadProductsRoute,
+  AppProductionHeadReceiptsRoute: AppProductionHeadReceiptsRoute,
+  AppProductionHeadRevenueRoute: AppProductionHeadRevenueRoute,
+  AppProductionHeadSalesRoute: AppProductionHeadSalesRoute,
+  AppProductionHeadSettingsRoute: AppProductionHeadSettingsRoute,
+  AppProductionHeadSilageRoute: AppProductionHeadSilageRoute,
+  AppProductionHeadIndexRoute: AppProductionHeadIndexRoute,
+}
+
+const AppProductionHeadRouteWithChildren =
+  AppProductionHeadRoute._addFileChildren(AppProductionHeadRouteChildren)
+
 interface AppRouteChildren {
   AppCollectionsRoute: typeof AppCollectionsRoute
   AppCouponsRoute: typeof AppCouponsRoute
@@ -816,6 +1229,7 @@ interface AppRouteChildren {
   AppNotificationsRoute: typeof AppNotificationsRoute
   AppOfferRoute: typeof AppOfferRoute
   AppOrdersRoute: typeof AppOrdersRoute
+  AppProductionHeadRoute: typeof AppProductionHeadRouteWithChildren
   AppProfileRoute: typeof AppProfileRoute
   AppReportsRoute: typeof AppReportsRoute
   AppSecurityRoute: typeof AppSecurityRoute
@@ -845,6 +1259,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppNotificationsRoute: AppNotificationsRoute,
   AppOfferRoute: AppOfferRoute,
   AppOrdersRoute: AppOrdersRoute,
+  AppProductionHeadRoute: AppProductionHeadRouteWithChildren,
   AppProfileRoute: AppProfileRoute,
   AppReportsRoute: AppReportsRoute,
   AppSecurityRoute: AppSecurityRoute,

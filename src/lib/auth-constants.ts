@@ -5,7 +5,12 @@ export const EMAIL_PLACEHOLDER = "name@anwargroup.net";
 export const DOB_HELPER = "Date of birth used for verified reset password";
 
 export type RoleValue =
-  "employee" | "factory_operator" | "head_office_coordinator" | "system_admin" | "super_admin";
+  | "employee"
+  | "factory_operator"
+  | "head_office_coordinator"
+  | "system_admin"
+  | "production_head"
+  | "super_admin";
 
 /** Where a session was started. Employee-portal sessions only ever act as an employee. */
 export type Portal = "employee" | "staff";
@@ -15,6 +20,7 @@ export const ROLE_VALUES: RoleValue[] = [
   "factory_operator",
   "head_office_coordinator",
   "system_admin",
+  "production_head",
   "super_admin",
 ];
 
@@ -23,11 +29,16 @@ export const STAFF_ROLES: RoleValue[] = [
   "factory_operator",
   "head_office_coordinator",
   "system_admin",
+  "production_head",
   "super_admin",
 ];
 
 /** Roles a Super Admin can invite (Super Admins themselves are bootstrapped, not invited). */
-export type InvitableRole = "factory_operator" | "head_office_coordinator" | "system_admin";
+export type InvitableRole =
+  | "factory_operator"
+  | "head_office_coordinator"
+  | "system_admin"
+  | "production_head";
 
 export const INVITABLE_ROLES: { value: InvitableRole; label: string; description: string }[] = [
   {
@@ -45,6 +56,11 @@ export const INVITABLE_ROLES: { value: InvitableRole; label: string; description
     label: "System Admin",
     description: "Manages the employee directory, delivery points and settings.",
   },
+  {
+    value: "production_head",
+    label: "Production Head",
+    description: "Tracks production revenue and expenses for Anwar Organic.",
+  },
 ];
 
 /** Every role with its display label, for filters and badges. */
@@ -53,6 +69,7 @@ export const ALL_ROLES: { value: RoleValue; label: string }[] = [
   { value: "factory_operator", label: "Factory Operator" },
   { value: "head_office_coordinator", label: "Head Office Coordinator" },
   { value: "system_admin", label: "System Admin" },
+  { value: "production_head", label: "Production Head" },
   { value: "super_admin", label: "Super Admin" },
 ];
 
@@ -89,6 +106,7 @@ export const ROLE_HOME: Record<RoleValue, string> = {
   // Employees: accounts are created by the people who hold them now, so there are no requests to
   // land on, and signing in onto a page the sidebar doesn't list leaves nothing highlighted.
   system_admin: "/app/admin/employees",
+  production_head: "/app/production-head",
   super_admin: "/app/admin/team",
 };
 
@@ -106,12 +124,14 @@ export const ROLE_HOME_LABEL: Record<RoleValue, string> = {
   factory_operator: "Operator dashboard",
   head_office_coordinator: "Coordinator dashboard",
   system_admin: "System Admin dashboard",
+  production_head: "Production Head dashboard",
   super_admin: "Super Admin dashboard",
 };
 
 export const ROLE_PRECEDENCE: RoleValue[] = [
   "super_admin",
   "system_admin",
+  "production_head",
   "head_office_coordinator",
   "factory_operator",
   "employee",
@@ -123,6 +143,7 @@ export const ROLE_LABEL: Record<RoleValue, Role> = {
   factory_operator: "Factory Operator",
   head_office_coordinator: "Head Office Coordinator",
   system_admin: "System Admin",
+  production_head: "Production Head",
   super_admin: "Super Admin",
 };
 

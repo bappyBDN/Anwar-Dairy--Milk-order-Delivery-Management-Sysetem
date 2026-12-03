@@ -48,6 +48,9 @@ export const Route = createFileRoute("/app")({
 /** `section` starts a labelled group in the sidebar (used for the Super Admin's combined menu). */
 type NavItem = { label: string; to: string; section?: string; exact?: boolean; match?: string };
 
+const section = (name: string, items: NavItem[]): NavItem[] =>
+  items.map((item, i) => (i === 0 ? { ...item, section: name } : item));
+
 const reportsNav: NavItem = { label: "Reports", to: "/app/reports" };
 const deliveryPointsNav: NavItem = { label: "Delivery points", to: "/app/admin/delivery-points" };
 
@@ -77,8 +80,35 @@ const coordinatorPages: NavItem[] = [
   { label: "Collections", to: "/app/collections" },
 ];
 
-const section = (name: string, items: NavItem[]): NavItem[] =>
-  items.map((item, i) => (i === 0 ? { ...item, section: name } : item));
+const productionHeadPages: NavItem[] = [
+  ...section("Overview", [{ label: "Dashboard", to: "/app/production-head" }]),
+  ...section("Operations", [
+    { label: "Milk production", to: "/app/production-head/production" },
+    { label: "Dairy & farm products", to: "/app/production-head/products" },
+    { label: "Sales", to: "/app/production-head/sales" },
+    { label: "Livestock & beef", to: "/app/production-head/livestock" },
+    { label: "Cultivation land", to: "/app/production-head/land" },
+    { label: "Silage", to: "/app/production-head/silage" },
+  ]),
+  ...section("Finance", [
+    { label: "Fund & cash", to: "/app/production-head/fund" },
+    { label: "Revenue & collections", to: "/app/production-head/revenue" },
+    { label: "Expenses", to: "/app/production-head/expenses" },
+    { label: "Product costing", to: "/app/production-head/costing" },
+    { label: "Profit & loss", to: "/app/production-head/pnl" },
+    { label: "Books & statements", to: "/app/production-head/books" },
+  ]),
+  ...section("Control", [
+    { label: "Receipts", to: "/app/production-head/receipts" },
+    { label: "Audit & checks", to: "/app/production-head/audit" },
+  ]),
+  ...section("Planning", [
+    { label: "Forecast", to: "/app/production-head/forecast" },
+    { label: "Settings & backup", to: "/app/production-head/settings" },
+  ]),
+  // Data entry (forms, bulk Excel upload and the managed lists) sits last in the panel.
+  ...section("Data", [{ label: "Data entry", to: "/app/production-head/entry" }]),
+];
 
 const commonTail: NavItem[] = [
   { label: "Notifications", to: "/app/notifications" },
@@ -108,6 +138,7 @@ const navByRole: Record<Role, NavItem[]> = {
   "Factory Operator": [...operatorPages, reportsNav],
   "Head Office Coordinator": [...coordinatorPages, deliveryPointsNav, reportsNav],
   "System Admin": [...systemAdminPages, reportsNav],
+  "Production Head": productionHeadPages,
   // Super Admin oversees every staff area: its own team page, plus the System Admin,
   // Factory Operator and Head Office Coordinator workspaces.
   "Super Admin": [
@@ -118,6 +149,7 @@ const navByRole: Record<Role, NavItem[]> = {
     ...section("System Admin", systemAdminPages),
     ...section("Factory Operator", operatorPages),
     ...section("Head Office Coordinator", coordinatorPages),
+    ...section("Production Head", productionHeadPages),
     ...section("Insights", [reportsNav]),
   ],
 };
@@ -126,12 +158,14 @@ const navByRole: Record<Role, NavItem[]> = {
 const OPERATOR: RoleValue[] = ["factory_operator", "super_admin"];
 const COORDINATOR: RoleValue[] = ["head_office_coordinator", "super_admin"];
 const ADMINS: RoleValue[] = ["system_admin", "super_admin"];
+const PRODUCTION_HEAD: RoleValue[] = ["production_head", "super_admin"];
 const routeRoles: Array<[prefix: string, roles: RoleValue[]]> = [
   // Longest first: rolesFor takes the first match, and these sit under /app/admin.
   ["/app/admin/team", ["super_admin"]],
   ["/app/admin/accounts", ["super_admin"]],
   ["/app/admin/delivery-points", ["head_office_coordinator", ...ADMINS]],
   ["/app/admin", ADMINS],
+  ["/app/production-head", PRODUCTION_HEAD],
   ["/app/operator", OPERATOR],
   ["/app/orders", COORDINATOR],
   ["/app/coupons", COORDINATOR],

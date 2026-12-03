@@ -95,6 +95,7 @@ const STAFF_ROLE_CARDS: { role: RoleValue; label: string }[] = [
   { role: "system_admin", label: "System Admins" },
   { role: "head_office_coordinator", label: "Head Office Coordinators" },
   { role: "factory_operator", label: "Factory Operators" },
+  { role: "production_head", label: "Production Heads" },
 ];
 
 const MEMBER_ROLE_FILTERS: { value: RoleValue | "all"; label: string }[] = [
@@ -103,6 +104,7 @@ const MEMBER_ROLE_FILTERS: { value: RoleValue | "all"; label: string }[] = [
   { value: "system_admin", label: "System Admin" },
   { value: "head_office_coordinator", label: "Head Office Coordinator" },
   { value: "factory_operator", label: "Factory Operator" },
+  { value: "production_head", label: "Production Head" },
 ];
 
 /** Says exactly what happened to the invitation email; never claims delivery that didn't happen. */
@@ -134,7 +136,7 @@ function TeamPage() {
     <div className="mx-auto w-full max-w-6xl">
       <PageHeader
         title="Team & invitations"
-        description="Invite factory operators, head office coordinators and System Admins by email."
+        description="Invite factory operators, head office coordinators, production heads and System Admins by email."
         action={<Button onClick={() => setInviteOpen(true)}>Invite member</Button>}
       />
 
@@ -162,7 +164,7 @@ function TeamPage() {
       </div>
 
       {/* Every staff account, grouped by role. Each card opens the Members list filtered to it. */}
-      <div className="mt-4 grid gap-3 sm:grid-cols-3">
+      <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {STAFF_ROLE_CARDS.map((card) => {
           const count = members.filter((m) => m.roles.includes(card.role)).length;
           const selected = tab === "members" && roleFilter === card.role;

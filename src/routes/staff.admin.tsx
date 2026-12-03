@@ -23,7 +23,7 @@ export const Route = createFileRoute("/staff/admin")({
   component: StaffLoginPage,
 });
 
-/** Staff portal: invited operators, coordinators, System Admins and Super Admins. */
+/** Staff portal: invited operators, coordinators, production heads, System Admins and Super Admins. */
 function StaffLoginPage() {
   const { redirect: redirectTo } = Route.useSearch();
   const navigate = useNavigate();
@@ -59,7 +59,7 @@ function StaffLoginPage() {
     <AuthShell>
       <AuthHeading
         title="Super Admin Sign In"
-        description="Operators, coordinators and System Admins sign in from the main Sign In page."
+        description="Operators, coordinators, production heads and System Admins sign in from the main Sign In page."
       />
 
       {message ? (
