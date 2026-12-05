@@ -242,6 +242,7 @@ function totalsOf(report: ImportReport) {
     expensesAdded: add((x) => x.expensesAdded),
     expensesUpdated: add((x) => x.expensesUpdated),
     expensesUnchanged: add((x) => x.expensesUnchanged),
+    expensesRemoved: add((x) => x.expensesRemoved),
     herd: sumCounts(f.map((x) => x.herd)),
     land: sumCounts(f.map((x) => x.land)),
     milk: sumCounts(f.map((x) => x.milk)),
@@ -256,6 +257,7 @@ function changesIn(report: ImportReport): number {
     t.collectionsRemoved +
     t.expensesAdded +
     t.expensesUpdated +
+    t.expensesRemoved +
     [t.herd, t.land, t.milk].reduce((n, c) => n + c.added + c.updated, 0)
   );
 }
@@ -266,6 +268,7 @@ export function BulkUpload() {
   const { previewImport, commitImport, imports } = useProductionHead();
   const [items, setItems] = useState<UploadItem[]>([]);
   const [replace, setReplace] = useState(true);
+  const [replaceExpenses, setReplaceExpenses] = useState(true);
   const [reading, setReading] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [preview, setPreview] = useState<Preview>({ status: "idle" });
@@ -282,7 +285,11 @@ export function BulkUpload() {
   // Ask the server what the upload would do whenever the files, a chosen month / date, or the
   // replace option change.
   const request = useRef(0);
-  const payloadKey = JSON.stringify([replace, items.map((i) => [i.key, i.picked])]);
+  const payloadKey = JSON.stringify([
+    replace,
+    replaceExpenses,
+    items.map((i) => [i.key, i.picked]),
+  ]);
   useEffect(() => {
     if (items.length === 0 || problems.length > 0) {
       setPreview({ status: "idle" });
@@ -290,7 +297,7 @@ export function BulkUpload() {
     }
     const id = ++request.current;
     setPreview({ status: "loading" });
-    void previewImport(payload, replace).then((res) => {
+    void previewImport(payload, { replaceCollections: replace, replaceExpenses }).then((res) => {
       if (id !== request.current) return;
       setPreview(
         "report" in res
@@ -358,7 +365,10 @@ export function BulkUpload() {
   async function runImport() {
     setImporting(true);
     try {
-      const report = await commitImport(payload, replace);
+      const report = await commitImport(payload, {
+        replaceCollections: replace,
+        replaceExpenses,
+      });
       if (report) {
         setResult(report);
         setItems([]);
@@ -372,6 +382,9 @@ export function BulkUpload() {
   const report = preview.status === "ready" ? preview.report : null;
   const changes = report ? changesIn(report) : 0;
   const hasLedger = items.some((i) => i.sheets.some((s) => s.kind === "collections"));
+  const hasExpenses = items.some((i) =>
+    i.sheets.some((s) => s.kind === "expenses" && s.rows.length > 0),
+  );
 
   return (
     <div className="space-y-4">
@@ -481,6 +494,26 @@ export function BulkUpload() {
               channel between the file’s first and last date that the file no longer has are
               removed, so a corrected amount replaces the old one instead of adding to it. Turn it
               off to only add new lines.
+            </span>
+          </span>
+        </label>
+      ) : null}
+
+      {items.length && hasExpenses ? (
+        <label className="flex items-start gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">
+          <Checkbox
+            className="mt-0.5"
+            checked={replaceExpenses}
+            onCheckedChange={(v) => setReplaceExpenses(v === true)}
+          />
+          <span>
+            <span className="font-medium">
+              An expenditure list is the full record for its month
+            </span>
+            <span className="block text-muted-foreground">
+              Stored totals for that month in categories the list doesn’t have are removed, so a
+              newer list replaces an older one instead of adding to it. Turn it off when the file
+              only adds a few categories to the month.
             </span>
           </span>
         </label>
@@ -636,8 +669,10 @@ function FilePreview({ report: f }: { report: ImportReport["files"][number] }) {
           f.collectionsRemoved ? `, ${f.collectionsRemoved} replaced` : ""
         }`
       : null,
-    f.expensesAdded + f.expensesUpdated + f.expensesUnchanged
-      ? `Expenditure: ${f.expensesAdded} new, ${f.expensesUpdated} updated, ${f.expensesUnchanged} unchanged`
+    f.expensesAdded + f.expensesUpdated + f.expensesUnchanged + f.expensesRemoved
+      ? `Expenditure: ${f.expensesAdded} new, ${f.expensesUpdated} updated, ${f.expensesUnchanged} unchanged${
+          f.expensesRemoved ? `, ${f.expensesRemoved} replaced` : ""
+        }`
       : null,
     countsText("Livestock", f.herd),
     countsText("Land plots", f.land),
@@ -689,15 +724,27 @@ function PreviewSummary({ report }: { report: ImportReport }) {
             …and {report.removedLines.length - shownRemoved.length} more
           </li>
         ) : null}
-        {t.expensesAdded + t.expensesUpdated + t.expensesUnchanged ? (
+        {t.expensesAdded + t.expensesUpdated + t.expensesUnchanged + t.expensesRemoved ? (
           <li>
             Expenditure: <strong>{plural(t.expensesAdded, "new total")}</strong>,{" "}
-            {t.expensesUpdated} updated, {t.expensesUnchanged} unchanged.
+            {t.expensesUpdated} updated, {t.expensesUnchanged} unchanged
+            {t.expensesRemoved ? (
+              <>
+                , <strong>{t.expensesRemoved} replaced</strong> (stored totals the list no longer
+                has)
+              </>
+            ) : null}
+            .
           </li>
         ) : null}
         {report.expenseChanges.map((c) => (
           <li key={`${c.month}-${c.category}`} className="pl-4 text-muted-foreground">
             {c.category}, {monthLabel(c.month)}: {taka(c.from)} → {taka(c.to)}
+          </li>
+        ))}
+        {report.removedExpenses.map((e) => (
+          <li key={`removed-${e.month}-${e.category}`} className="pl-4 text-muted-foreground">
+            Removes {e.category}, {monthLabel(e.month)} · {taka(e.amount)}
           </li>
         ))}
         {[
@@ -714,6 +761,60 @@ function PreviewSummary({ report }: { report: ImportReport }) {
         <NewNames label="New expense categories" names={report.newCategories} />
         <NewNames label="New herd groups" names={report.newHerdGroups} />
         <NewNames label="New crops" names={report.newCrops} />
+      </ul>
+      <KeptWarning report={report} />
+    </div>
+  );
+}
+
+/**
+ * With a replace option off: stored figures in the file's dates or months that the file doesn't
+ * have. They stay and add to the file's figures, which is how an old copy gets counted twice.
+ */
+function KeptWarning({ report }: { report: ImportReport }) {
+  const { keptLines, keptExpenses } = report;
+  if (!keptLines.length && !keptExpenses.length) return null;
+  const lines = keptLines.slice(0, 25);
+  const expenses = keptExpenses.slice(0, 25);
+  const sum = (list: Array<{ amount: number }>) => list.reduce((n, x) => n + x.amount, 0);
+  return (
+    <div className="mt-3 rounded-lg border border-destructive/30 bg-destructive/10 px-4 py-3 text-destructive">
+      <p className="flex items-start gap-2 font-medium">
+        <AlertTriangle className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+        <span>Possible duplicates: these stored figures are not in the file and will be kept</span>
+      </p>
+      <p className="mt-1 text-xs">
+        They fall in the dates or months the file covers, so they will be counted together with the
+        file’s figures. If the file is a corrected or newer copy, tick the “full record” option
+        above to replace them.
+      </p>
+      <ul className="mt-2 space-y-0.5 text-xs">
+        {keptLines.length ? (
+          <li className="font-medium">
+            {plural(keptLines.length, "collection line")} · {taka(sum(keptLines))}
+          </li>
+        ) : null}
+        {lines.map((l, i) => (
+          <li key={`kept-${l.date}-${l.product}-${l.channel}-${i}`} className="pl-4">
+            {dateShort(l.date)} · {l.product} – {l.channel} · {taka(l.amount)}
+          </li>
+        ))}
+        {keptLines.length > lines.length ? (
+          <li className="pl-4">…and {keptLines.length - lines.length} more</li>
+        ) : null}
+        {keptExpenses.length ? (
+          <li className="font-medium">
+            {plural(keptExpenses.length, "expense total")} · {taka(sum(keptExpenses))}
+          </li>
+        ) : null}
+        {expenses.map((e) => (
+          <li key={`kept-${e.month}-${e.category}`} className="pl-4">
+            {e.category}, {monthLabel(e.month)} · {taka(e.amount)}
+          </li>
+        ))}
+        {keptExpenses.length > expenses.length ? (
+          <li className="pl-4">…and {keptExpenses.length - expenses.length} more</li>
+        ) : null}
       </ul>
     </div>
   );
@@ -736,8 +837,10 @@ function ResultNote({ report }: { report: ImportReport }) {
           t.collectionsRemoved ? `, ${t.collectionsRemoved} replaced` : ""
         }`
       : null,
-    t.expensesAdded || t.expensesUpdated
-      ? `${plural(t.expensesAdded, "expense total")} added, ${t.expensesUpdated} updated`
+    t.expensesAdded || t.expensesUpdated || t.expensesRemoved
+      ? `${plural(t.expensesAdded, "expense total")} added, ${t.expensesUpdated} updated${
+          t.expensesRemoved ? `, ${t.expensesRemoved} replaced` : ""
+        }`
       : null,
     t.herd.added || t.herd.updated ? `${t.herd.added + t.herd.updated} headcounts saved` : null,
     t.land.added || t.land.updated ? `${t.land.added + t.land.updated} land plots saved` : null,
@@ -790,6 +893,7 @@ function UploadHistory({ imports }: { imports: ReturnType<typeof useProductionHe
                 {i.expensesAdded} added · {i.expensesUpdated} updated
                 <span className="block text-xs text-muted-foreground">
                   {i.expensesUnchanged} unchanged
+                  {i.expensesRemoved ? ` · ${i.expensesRemoved} replaced` : ""}
                 </span>
               </td>
               <td className="px-4 py-2.5 text-right">

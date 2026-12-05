@@ -940,6 +940,8 @@ export interface ImportFileReport {
   expensesAdded: number;
   expensesUpdated: number;
   expensesUnchanged: number;
+  /** Stored totals in the months an expense list covers that the list doesn't have (replace mode). */
+  expensesRemoved: number;
   herd: RecordCounts;
   land: RecordCounts;
   milk: RecordCounts;
@@ -959,4 +961,24 @@ export interface ImportReport {
   expenseChanges: Array<{ month: string; category: string; from: number; to: number }>;
   /** Collection lines a corrected ledger replaces (replace mode). */
   removedLines: Array<{ date: string; product: string; channel: string; amount: number }>;
+  /** Expense totals a full monthly list replaces (replace mode). */
+  removedExpenses: Array<{ month: string; category: string; amount: number }>;
+  /**
+   * With replace mode off: stored lines in the dates a ledger covers that the ledger doesn't have.
+   * They stay, and add to the ledger's own figures -- usually an older copy of the same sales.
+   */
+  keptLines: Array<{ date: string; product: string; channel: string; amount: number }>;
+  /** With replace mode off: stored totals in an expense list's months that the list doesn't have. */
+  keptExpenses: Array<{ month: string; category: string; amount: number }>;
+}
+
+/**
+ * True for an expense category that buys an asset (animals, a machine) rather than paying a
+ * running cost, so a new one an upload brings is marked capital and kept out of profit and cost
+ * per litre. "Cattle feed purchases" is a running cost: the word before "purchase" decides.
+ */
+export function isCapitalCategoryName(name: string): boolean {
+  return /\b(cows?|cattle|livestock|heifers?|bulls?|calf|calves|goats?|machine|machinery|equipment|tractors?|vehicles?|generators?)\s+(purchases?|buy|bought)\b/i.test(
+    name.replace(/\s+/g, " "),
+  );
 }

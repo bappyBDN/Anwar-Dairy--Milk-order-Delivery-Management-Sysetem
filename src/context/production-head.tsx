@@ -58,6 +58,8 @@ import type {
 } from "@/lib/production-head.schemas";
 
 type ImportFiles = ImportRequest["files"];
+/** Whether each ledger / expense list is the full record for the dates / months it covers. */
+export type ImportReplace = { replaceCollections: boolean; replaceExpenses: boolean };
 
 interface ProductionHeadValue extends ProductionHeadData {
   data: ProductionHeadData;
@@ -77,10 +79,10 @@ interface ProductionHeadValue extends ProductionHeadData {
   /** What importing these files would do. Nothing is stored. */
   previewImport: (
     files: ImportFiles,
-    replaceCollections: boolean,
+    replace: ImportReplace,
   ) => Promise<{ report: ImportReport } | { error: string }>;
   /** Import the files; the report on success, null on failure (already shown as a toast). */
-  commitImport: (files: ImportFiles, replaceCollections: boolean) => Promise<ImportReport | null>;
+  commitImport: (files: ImportFiles, replace: ImportReplace) => Promise<ImportReport | null>;
   saveLookup: (list: LookupList, name: string, id?: number) => Promise<boolean>;
   deleteLookup: (list: LookupList, id: number) => Promise<boolean>;
   saveParameters: (input: ParametersInput) => Promise<boolean>;
@@ -216,20 +218,20 @@ export function ProductionHeadProvider({
     markSalePaid: (input) => run(() => markSalePaidFn({ data: input })),
     saveWeighing: (input) => run(() => saveWeighingFn({ data: input })),
     deleteWeighing: (cattleId, date) => run(() => deleteWeighingFn({ data: { cattleId, date } })),
-    previewImport: async (files, replaceCollections) => {
+    previewImport: async (files, replace) => {
       try {
         const { report } = await importWorkbooksFn({
-          data: { dryRun: true, replaceCollections, files },
+          data: { dryRun: true, ...replace, files },
         });
         return { report };
       } catch (error) {
         return { error: errorMessage(error) };
       }
     },
-    commitImport: (files, replaceCollections) =>
+    commitImport: (files, replace) =>
       enqueue(async () => {
         const { report, data: next } = await importWorkbooksFn({
-          data: { dryRun: false, replaceCollections, files },
+          data: { dryRun: false, ...replace, files },
         });
         if (next) accept(next);
         return report;

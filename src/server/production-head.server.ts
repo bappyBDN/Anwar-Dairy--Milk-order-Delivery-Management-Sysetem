@@ -45,7 +45,11 @@ import {
   LOOKUP_LIST_LABELS,
   monthLabel,
 } from "@/lib/production-head";
-import type { ImportFileReport, ImportReport } from "@/lib/production-head-import";
+import {
+  isCapitalCategoryName,
+  type ImportFileReport,
+  type ImportReport,
+} from "@/lib/production-head-import";
 import type {
   CategoryCapitalInput,
   CollectionInput,
@@ -122,6 +126,7 @@ const toImport = (r: Row): ImportRecord => ({
   expensesAdded: Number(r.expenses_added),
   expensesUpdated: Number(r.expenses_updated),
   expensesUnchanged: Number(r.expenses_unchanged),
+  expensesRemoved: Number(r.expenses_removed),
   collectionsRemoved: Number(r.collections_removed),
   recordsAdded: Number(r.records_added),
   recordsUpdated: Number(r.records_updated),
@@ -1660,7 +1665,12 @@ const CHUNK = 5_000;
  *   * expenses are one total per (month, category); headcounts one per (day, herd group); land
  *     one plot per (mouja, area); milk production one row per day. A file's figure replaces the
  *     stored one; two files disagreeing about the same record stop the upload so the right figure
- *     can be chosen.
+ *     can be chosen. With replaceExpenses, an expense list is the full record for its months:
+ *     stored totals of categories the list doesn't have in those months are deleted.
+ *   * with either replace option off, the stored lines or totals it would have removed are
+ *     reported (keptLines, keptExpenses): they stay and add to the file's figures, which is
+ *     usually an older copy of the same money counted twice.
+ *   * a new expense category that buys animals or a machine is marked capital.
  * Imports run one at a time (advisory lock), and the preview runs the very same code inside a
  * transaction that is rolled back, so what it predicts is what the import does.
  */
@@ -1737,6 +1747,12 @@ async function runImport(tx: Tx, user: SessionUser, input: ImportInput): Promise
     "categories",
     sheets.flatMap((s) => s.expenses.map((e) => e.category)),
   );
+  const capitalCategories = categories.created.filter(isCapitalCategoryName);
+  if (capitalCategories.length) {
+    await tx`
+      update production_head_expense_categories set is_capital = true
+      where ph_name_key(name) in (select ph_name_key(n) from unnest(${capitalCategories}::text[]) as n)`;
+  }
   const herdGroups = await resolveNames(
     tx,
     "herdGroups",
@@ -1765,6 +1781,7 @@ async function runImport(tx: Tx, user: SessionUser, input: ImportInput): Promise
     expensesAdded: 0,
     expensesUpdated: 0,
     expensesUnchanged: 0,
+    expensesRemoved: 0,
     herd: zero(),
     land: zero(),
     milk: zero(),
@@ -1835,8 +1852,11 @@ async function runImport(tx: Tx, user: SessionUser, input: ImportInput): Promise
     scopes.push(...sheetScopes.values());
   }
 
+  // Stored lines in a ledger's dates that the ledger doesn't have: removed in replace mode,
+  // otherwise reported so the uploader sees what will be counted alongside the file.
   const removedLines: ImportReport["removedLines"] = [];
-  if (input.replaceCollections && scopes.length) {
+  const keptLines: ImportReport["keptLines"] = [];
+  if (scopes.length) {
     const covered = await tx<Row[]>`
       select distinct on (c.id) c.id, c.collected_on, c.product_id, c.channel_id, c.amount,
              c.occurrence, p.name as product, ch.name as channel, s.i as scope
@@ -1852,19 +1872,27 @@ async function runImport(tx: Tx, user: SessionUser, input: ImportInput): Promise
     for (const r of covered) {
       const key = `${day(r.collected_on)}|${r.product_id}|${r.channel_id}|${cents(Number(r.amount))}|${r.occurrence}`;
       if (seen.has(key)) continue;
-      gone.push(Number(r.id));
-      files[scopes[Number(r.scope) - 1]!.fileIdx]!.collectionsRemoved++;
-      removedLines.push({
+      const line = {
         date: day(r.collected_on),
         product: r.product,
         channel: r.channel,
         amount: Number(r.amount),
-      });
+      };
+      if (!input.replaceCollections) {
+        keptLines.push(line);
+        continue;
+      }
+      gone.push(Number(r.id));
+      files[scopes[Number(r.scope) - 1]!.fileIdx]!.collectionsRemoved++;
+      removedLines.push(line);
     }
     if (gone.length) {
       await tx`delete from production_head_collections where id = any(${gone}::bigint[])`;
     }
-    removedLines.sort((a, b) => a.date.localeCompare(b.date) || a.product.localeCompare(b.product));
+    const byDay = (a: { date: string; product: string }, b: { date: string; product: string }) =>
+      a.date.localeCompare(b.date) || a.product.localeCompare(b.product);
+    removedLines.sort(byDay);
+    keptLines.sort(byDay);
   }
 
   for (let i = 0; i < lines.length; i += CHUNK) {
@@ -1963,6 +1991,41 @@ async function runImport(tx: Tx, user: SessionUser, input: ImportInput): Promise
       ) as u(m, c, a, imp)
       on conflict on constraint production_head_expenses_month_category_key do update
         set amount = excluded.amount, import_id = excluded.import_id, updated_at = now()`;
+  }
+
+  // Stored totals in a list's months for categories the list doesn't have: removed in replace
+  // mode, otherwise reported (an older list for the same month would be counted twice).
+  const removedExpenses: ImportReport["removedExpenses"] = [];
+  const keptExpenses: ImportReport["keptExpenses"] = [];
+  const monthFile = new Map<string, number>();
+  for (const w of wanted)
+    if (!monthFile.has(w.value.month)) monthFile.set(w.value.month, w.fileIdx);
+  if (monthFile.size) {
+    const others = await tx<Row[]>`
+      select e.id, e.expense_month, e.amount, k.name as category
+      from production_head_expenses e
+      join production_head_expense_categories k on k.id = e.category_id
+      where e.expense_month = any(${[...monthFile.keys()].map((m) => `${m}-01`)}::date[])
+        and not ((e.expense_month, e.category_id) in (
+          select m, c from unnest(${wanted.map((t) => `${t.value.month}-01`)}::date[],
+                                  ${wanted.map((t) => t.value.categoryId)}::int[]) as k(m, c)))
+      order by e.expense_month, k.sort_order, k.name`;
+    for (const r of others) {
+      const total = {
+        month: monthOf(r.expense_month),
+        category: r.category,
+        amount: Number(r.amount),
+      };
+      if (input.replaceExpenses) {
+        removedExpenses.push(total);
+        files[monthFile.get(total.month)!]!.expensesRemoved++;
+      } else {
+        keptExpenses.push(total);
+      }
+    }
+    if (input.replaceExpenses && others.length) {
+      await tx`delete from production_head_expenses where id = any(${others.map((r) => Number(r.id))}::bigint[])`;
+    }
   }
 
   // --- Livestock headcounts ---------------------------------------------------------------
@@ -2171,7 +2234,7 @@ async function runImport(tx: Tx, user: SessionUser, input: ImportInput): Promise
       set collections_added = ${f.collectionsAdded}, collections_skipped = ${f.collectionsSkipped},
           collections_removed = ${f.collectionsRemoved},
           expenses_added = ${f.expensesAdded}, expenses_updated = ${f.expensesUpdated},
-          expenses_unchanged = ${f.expensesUnchanged},
+          expenses_unchanged = ${f.expensesUnchanged}, expenses_removed = ${f.expensesRemoved},
           records_added = ${total("added")}, records_updated = ${total("updated")},
           records_unchanged = ${total("unchanged")}
       where id = ${importIds[i]!}`;
@@ -2180,6 +2243,7 @@ async function runImport(tx: Tx, user: SessionUser, input: ImportInput): Promise
       f.collectionsRemoved && `${f.collectionsRemoved} removed`,
       f.expensesAdded + f.expensesUpdated &&
         `${f.expensesAdded + f.expensesUpdated} expense totals added or updated`,
+      f.expensesRemoved && `${f.expensesRemoved} expense totals removed`,
       total("added") + total("updated") &&
         `${total("added") + total("updated")} farm records added or updated`,
     ].filter(Boolean);
@@ -2202,6 +2266,9 @@ async function runImport(tx: Tx, user: SessionUser, input: ImportInput): Promise
     newCrops: crops.created,
     expenseChanges,
     removedLines,
+    removedExpenses,
+    keptLines,
+    keptExpenses,
   };
 }
 

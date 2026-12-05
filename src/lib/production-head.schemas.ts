@@ -395,6 +395,9 @@ export const importInput = z
     /** True when each ledger is the full record for the dates it covers: stored lines in those
      * dates (same product and channel) that the ledger no longer has are removed. */
     replaceCollections: z.boolean().default(false),
+    /** True when each expense list is the full record for its months: stored totals in those
+     * months for categories the list doesn't have are removed. */
+    replaceExpenses: z.boolean().default(false),
     files: z
       .array(
         z.object({
@@ -500,7 +503,8 @@ export const lookupDeleteInput = z.object({
 });
 
 export type ImportInput = z.infer<typeof importInput>;
-/** What the browser sends: defaults (herd, land, milk, replaceCollections) may be left out. */
+/** What the browser sends: defaults (herd, land, milk, replaceCollections, replaceExpenses) may
+ * be left out. */
 export type ImportRequest = z.input<typeof importInput>;
 export type LookupInput = z.infer<typeof lookupInput>;
 export type LookupDeleteInput = z.infer<typeof lookupDeleteInput>;

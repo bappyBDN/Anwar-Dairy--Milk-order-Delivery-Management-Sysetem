@@ -366,6 +366,7 @@ export interface ImportRecord {
   expensesAdded: number;
   expensesUpdated: number;
   expensesUnchanged: number;
+  expensesRemoved: number;
   collectionsRemoved: number;
   /** Livestock, land and milk production records. */
   recordsAdded: number;
